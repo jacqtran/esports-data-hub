@@ -1,6 +1,6 @@
 PRAGMA foreign_keys = ON;
 
--- Drop tables in reverse order of dependencies to allow clean re-execution
+
 DROP TABLE IF EXISTS competes_in;
 DROP TABLE IF EXISTS sponsored_by;
 DROP TABLE IF EXISTS participated_in;
