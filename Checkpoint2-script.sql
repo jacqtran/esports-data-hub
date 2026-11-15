@@ -1,5 +1,7 @@
 PRAGMA foreign_keys = ON;
 
+DROP VIEW IF EXISTS PlayerMatchStats;
+DROP TRIGGER IF EXISTS calc_kda_after_insert;
 
 DROP TABLE IF EXISTS competes_in;
 DROP TABLE IF EXISTS sponsored_by;
@@ -111,52 +113,60 @@ CREATE TABLE competes_in(
 
 );
 
+--Games
 INSERT INTO Game VALUES (1, 'Valorant', 'First-person shooter', 'Riot Games');
 INSERT INTO Game VALUES (2, 'League of Legends', 'Multiplayer Online Battle Arena', 'Riot Games');
 INSERT INTO Game VALUES (3, 'Fortnite', 'Battle Royale', 'Epic Games');
 
+--Tournaments
 INSERT INTO Tournament VALUES (1, 'VCT Masters Tokyo', 1, '06-6-2026', '06-21-2026', 'Tokyo, Japan', 1000000.00);
 INSERT INTO Tournament VALUES (2, 'Worlds 2026', 2, '10-15-2026', '11-14-2026', 'Los Angeles, USA', 5000000.00);
 INSERT INTO Tournament VALUES (3, 'FNCS Global Championship', 3, '09-26-2026', '09-27-2026', 'Antwerp, Belgium', 2000000.00);
 
---val
-INSERT INTO Team VALUES (1, 'Sentinels', 'North America');
-INSERT INTO Team VALUES (2, 'Fnatic', 'EMEA');
---league
-INSERT INTO Team VALUES (3, 'T1', 'Pacific');
-INSERT INTO Team VALUES (4, 'G2 Esports', 'EMEA');
---fortnite
-INSERT INTO Team VALUES (5, 'Team Falcons', 'Middle East');
-INSERT INTO Team VALUES (6, 'Dignitas', 'North America');
-
+--Sponsors
 INSERT INTO Sponsor VALUES (1, 'Logitech G', 'Hardware');
 INSERT INTO Sponsor VALUES (2, 'Red Bull', 'Beverage');
 INSERT INTO Sponsor VALUES (3, 'Secretlab', 'Furniture');
 INSERT INTO Sponsor VALUES (4, 'HyperX', 'Peripherals');
 
---val
-INSERT INTO Player VALUES (1, 1, 'Tyson Ngo', 'TenZ', 'Duelist', 'Canada', 68.50);
-INSERT INTO Player VALUES (2, 2, 'Jake Howlett', 'Boaster', 'Controller', 'UK', 59.10);
---league
-INSERT INTO Player VALUES (3, 3, 'Lee Sang-hyeok', 'Faker', 'Mid', 'South Korea', 75.40);
-INSERT INTO Player VALUES (4, 4, 'Rasmus Winther', 'Caps', 'Mid', 'Denmark', 67.80);
---fortnite
-INSERT INTO Player VALUES (5, 5, 'Kyle Giersdorf', 'Bugha', 'IGL', 'USA', 72.00);
-INSERT INTO Player VALUES (6, 6, 'Peter Kata', 'Peterbot', 'Fragger', 'USA', 78.20);
-
+--Matches
 INSERT INTO Match VALUES (1, 1, 1, '06-12-2026', 'Sentinels Won');
 INSERT INTO Match VALUES (2, 2, 2, '10-22-2026', 'T1 Won');
 INSERT INTO Match VALUES (3, 3, 3, '09-26-2026', 'Team Falcons Won');
 
---val
+--List of Teams
+--Valorant
+INSERT INTO Team VALUES (1, 'Sentinels', 'North America');
+INSERT INTO Team VALUES (2, 'Fnatic', 'EMEA');
+--League of Legends
+INSERT INTO Team VALUES (3, 'T1', 'Pacific');
+INSERT INTO Team VALUES (4, 'G2 Esports', 'EMEA');
+--Fortnite
+INSERT INTO Team VALUES (5, 'Team Falcons', 'Middle East');
+INSERT INTO Team VALUES (6, 'Dignitas', 'North America');
+
+--List of Players
+--Valorant
+INSERT INTO Player VALUES (1, 1, 'Tyson Ngo', 'TenZ', 'Duelist', 'Canada', 68.50);
+INSERT INTO Player VALUES (2, 2, 'Jake Howlett', 'Boaster', 'Controller', 'UK', 59.10);
+--League of Legends
+INSERT INTO Player VALUES (3, 3, 'Lee Sang-hyeok', 'Faker', 'Mid', 'South Korea', 75.40);
+INSERT INTO Player VALUES (4, 4, 'Rasmus Winther', 'Caps', 'Mid', 'Denmark', 67.80);
+--Fortnite
+INSERT INTO Player VALUES (5, 5, 'Kyle Giersdorf', 'Bugha', 'IGL', 'USA', 72.00);
+INSERT INTO Player VALUES (6, 6, 'Peter Kata', 'Peterbot', 'Fragger', 'USA', 78.20);
+
+--Played_by Values
+--Valorant 
 INSERT INTO Played_by VALUES (1, 1, 24, 14, 5, 2.07);
 INSERT INTO Played_by VALUES (1, 2, 16, 18, 9, 1.39);
---league
+--League of Legends
 INSERT INTO Played_by VALUES (2, 3, 12, 3, 11, 7.67);
 INSERT INTO Played_by VALUES (2, 4, 7, 6, 8, 2.50);
---  fortnite
+--Fortnite
 INSERT INTO Played_by VALUES (3, 5, 18, 4, 6, 6.00);
 INSERT INTO Played_by VALUES (3, 6, 14, 5, 4, 3.60);
+
 
 INSERT INTO participated_in VALUES (1, 1);
 INSERT INTO participated_in VALUES (2, 1);
@@ -182,7 +192,7 @@ INSERT INTO competes_in VALUES (5, 3);
 INSERT INTO competes_in VALUES (6, 3);
 
 
---simple statements
+--Simple statements
 -- Gets all games that are shooter or battle royale games.
 SELECT game_name, developer 
 FROM Game 
@@ -287,3 +297,140 @@ SELECT p.gamertag, pb.match_id, pb.kda,
        END AS performance_rating
 FROM Played_by pb
 JOIN Player p ON pb.player_id = p.player_id;
+
+
+
+
+
+--Simple statements
+-- Lists every team in a North America and ordered alphabetically by team name.
+SELECT team_name, region
+FROM Team
+WHERE region LIKE '%North America%'
+ORDER BY team_name;
+
+
+-- Finds the largest prize pool, the total prize money, and the number of tournaments.
+SELECT MAX(prize_pool) AS largest_prize_pool,
+       SUM(prize_pool) AS total_prize_money,
+       COUNT(*) AS total_tournaments
+FROM Tournament;
+
+
+-- Adds a new professional team: Cloud9 to teams with no matches played.
+INSERT INTO Team VALUES (7, 'Cloud9', 'North America');
+-- Confirming Cloud9 was added to the team table.
+SELECT * FROM Team;
+
+
+-- Adds 2 new sponsors: Razer and Nike to sponsors with no teams sponsored.
+INSERT INTO Sponsor VALUES (6, 'Razer', 'Peripherals');
+INSERT INTO Sponsor VALUES (7, 'Nike', 'Apparel');
+-- Confirming the sponsors were added to the table.
+SELECT * FROM Sponsor;
+
+
+-- Deletes the sponsor 'Nike' since it has no teams attached.
+DELETE FROM Sponsor WHERE sponsor_id = 7;
+-- Confirming the sponsor 'Nike' was removed from the table.
+SELECT * FROM Sponsor;
+
+
+
+--Intermediate statements
+-- Shows each player with their team name and region, ordered by team.
+SELECT p.gamertag, p.role, t.team_name, t.region
+FROM Player p
+JOIN Team t ON p.team_id = t.team_id
+ORDER BY t.team_name;
+
+
+-- Counts how many matches each team has played, including teams with zero matches.
+SELECT t.team_name, COUNT(ci.match_id) AS matches_played
+FROM Team t
+LEFT JOIN competes_in ci ON t.team_id = ci.team_id
+GROUP BY t.team_id, t.team_name;
+
+
+-- Shows the average player win rate for each team region, only for regions averaging above 65%.
+SELECT t.region, ROUND(AVG(p.win_rate), 2) AS avg_win_rate
+FROM Team t
+JOIN Player p ON t.team_id = p.team_id
+GROUP BY t.region
+HAVING AVG(p.win_rate) > 65;
+
+
+-- Shows tournaments whose prize pool is larger than the average prize pool.
+SELECT tournament_name, prize_pool
+FROM Tournament
+WHERE prize_pool > (SELECT AVG(prize_pool) FROM Tournament);
+
+
+-- Adds 250000 to the prize pool of every Valorant tournament.
+UPDATE Tournament
+SET prize_pool = prize_pool + 250000
+WHERE game_id = (SELECT game_id FROM Game WHERE game_name = 'Valorant');
+-- Confirming the Valorant tournament prize pool increased by 250000.
+SELECT tournament_name, prize_pool FROM Tournament;
+
+
+
+--Complex statements
+-- Creates a view combining each player's per-match stats with their team, game, and tournament.
+CREATE VIEW PlayerMatchStats AS
+SELECT p.gamertag, t.team_name, g.game_name, tr.tournament_name,
+       pb.kills, pb.deaths, pb.assists, pb.kda
+FROM Played_by pb
+JOIN Player p ON pb.player_id = p.player_id
+JOIN Team t ON p.team_id = t.team_id
+JOIN Match m ON pb.match_id = m.match_id
+JOIN Game g ON m.game_id = g.game_id
+JOIN Tournament tr ON m.tournament_id = tr.tournament_id;
+-- Uses the view to show each game's average kills per player.
+SELECT game_name, ROUND(AVG(kills), 2) AS avg_kills
+FROM PlayerMatchStats
+GROUP BY game_name;
+
+
+-- Finds teams that have a sponsor but are not sponsored by Red Bull, using EXCEPT.
+SELECT t.team_name
+FROM Team t
+JOIN sponsored_by sb ON t.team_id = sb.team_id
+EXCEPT
+SELECT t.team_name
+FROM Team t
+JOIN sponsored_by sb ON t.team_id = sb.team_id
+JOIN Sponsor s ON sb.sponsor_id = s.sponsor_id
+WHERE s.name = 'Red Bull';
+
+
+-- Uses a CTE and ROW_NUMBER to find the highest-KDA player in each game.
+WITH RankedPlayers AS (
+    SELECT g.game_name, p.gamertag, pb.kda,
+           ROW_NUMBER() OVER (PARTITION BY g.game_name ORDER BY pb.kda DESC) AS rn
+    FROM Played_by pb
+    JOIN Player p ON pb.player_id = p.player_id
+    JOIN Match m ON pb.match_id = m.match_id
+    JOIN Game g ON m.game_id = g.game_id
+)
+SELECT game_name, gamertag, kda
+FROM RankedPlayers
+WHERE rn = 1;
+
+
+-- Creates a trigger that automatically calculates KDA when a stat row is inserted without one.
+CREATE TRIGGER calc_kda_after_insert
+AFTER INSERT ON Played_by
+WHEN NEW.kda IS NULL
+BEGIN
+    UPDATE Played_by
+    SET kda = ROUND((NEW.kills + NEW.assists) * 1.0 / MAX(NEW.deaths, 1), 2)
+    WHERE match_id = NEW.match_id AND player_id = NEW.player_id;
+END;
+
+
+-- Inserts a stat row with no KDA so the trigger fills it in automatically.
+INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
+VALUES (1, 3, 10, 5, 5);
+-- Confirming the trigger calculated the KDA (should be 3.0) for the new row.
+SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
