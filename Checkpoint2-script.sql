@@ -1,4 +1,13 @@
+-- ============================================================================
+-- CSE 111 Fall 2026: Project Checkpoint 2 Script
+-- Project Title: Esports Data Hub
+-- Team Members: Jacqueline Tran, Jared Gonzales
+-- File: Checkpoint2-script.sql
+-- ============================================================================
+
 PRAGMA foreign_keys = ON;
+.headers on
+.mode column
 
 DROP VIEW IF EXISTS PlayerMatchStats;
 DROP TRIGGER IF EXISTS calc_kda_after_insert;
@@ -109,8 +118,6 @@ CREATE TABLE competes_in(
     PRIMARY KEY (team_id, match_id),
     FOREIGN KEY (team_id) REFERENCES Team(team_id) ON DELETE CASCADE,
     FOREIGN KEY (match_id) REFERENCES Match(match_id) ON DELETE CASCADE
-
-
 );
 
 --Games
@@ -157,7 +164,7 @@ INSERT INTO Player VALUES (5, 5, 'Kyle Giersdorf', 'Bugha', 'IGL', 'USA', 72.00)
 INSERT INTO Player VALUES (6, 6, 'Peter Kata', 'Peterbot', 'Fragger', 'USA', 78.20);
 
 --Played_by Values
---Valorant 
+--Valorant
 INSERT INTO Played_by VALUES (1, 1, 24, 14, 5, 2.07);
 INSERT INTO Played_by VALUES (1, 2, 16, 18, 9, 1.39);
 --League of Legends
@@ -192,67 +199,213 @@ INSERT INTO competes_in VALUES (5, 3);
 INSERT INTO competes_in VALUES (6, 3);
 
 
---Simple statements
--- Gets all games that are shooter or battle royale games.
-SELECT game_name, developer 
-FROM Game 
+-- ============================================================================
+-- SECTION 1: SIMPLE STATEMENTS (Statements 1 to 11)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Statement 01: Shooter and Battle Royale Games
+-- Explanation: Retrieve the name and developer of every game whose genre is
+-- a shooter or a battle royale.
+-- ----------------------------------------------------------------------------
+SELECT game_name, developer
+FROM Game
 WHERE genre LIKE '%shooter%' OR genre LIKE '%Battle Royale%';
 
-
--- Shows tournaments ordered from the biggest prize pool to the smallest.
-SELECT tournament_name, location, prize_pool 
-FROM Tournament 
+-- ----------------------------------------------------------------------------
+-- Statement 02: Tournaments by Prize Pool
+-- Explanation: List every tournament with its location and prize pool, sorted
+-- from the biggest prize pool to the smallest.
+-- ----------------------------------------------------------------------------
+SELECT tournament_name, location, prize_pool
+FROM Tournament
 ORDER BY prize_pool DESC;
 
-
--- Calculates the average win rate of all players.
-SELECT AVG(win_rate) AS average_player_win_rate 
+-- ----------------------------------------------------------------------------
+-- Statement 03: Average Player Win Rate
+-- Explanation: Compute the average win rate across all players.
+-- ----------------------------------------------------------------------------
+SELECT AVG(win_rate) AS average_player_win_rate
 FROM Player;
 
-
--- Adds Monster Energy as a new sponsor.
+-- ----------------------------------------------------------------------------
+-- Statement 04: Add Monster Energy Sponsor
+-- Explanation: Insert Monster Energy as a new sponsor.
+-- ----------------------------------------------------------------------------
 INSERT INTO Sponsor VALUES (5, 'Monster Energy', 'Beverage');
 
--- Changes Monster Energy's sponsor type to Energy Drink.
+-- ----------------------------------------------------------------------------
+-- Statement 05: Update Monster Energy Sponsor Type
+-- Explanation: Change the sponsor type of Monster Energy to Energy Drink.
+-- ----------------------------------------------------------------------------
 UPDATE Sponsor SET type = 'Energy Drink' WHERE sponsor_id = 5;
 
+-- ----------------------------------------------------------------------------
+-- Statement 06: North America Teams - Jared
+-- Explanation: List every team in North America, ordered alphabetically by
+-- team name.
+-- ----------------------------------------------------------------------------
+SELECT team_name, region
+FROM Team
+WHERE region LIKE '%North America%'
+ORDER BY team_name;
+
+-- ----------------------------------------------------------------------------
+-- Statement 07: Aggregate Prize Pool Metrics - Jared
+-- Explanation: Find the largest prize pool, the total prize money, and the
+-- number of tournaments.
+-- ----------------------------------------------------------------------------
+SELECT MAX(prize_pool) AS largest_prize_pool,
+       SUM(prize_pool) AS total_prize_money,
+       COUNT(*) AS total_tournaments
+FROM Tournament;
+
+-- ----------------------------------------------------------------------------
+-- Statement 08: Add Cloud9 Team - Jared
+-- Explanation: Insert Cloud9 as a new team that has not played any matches,
+-- then display the team table to confirm it was added.
+-- ----------------------------------------------------------------------------
+INSERT INTO Team VALUES (7, 'Cloud9', 'North America');
+
+SELECT * FROM Team;
+
+-- ----------------------------------------------------------------------------
+-- Statement 09: Add Razer Sponsor - Jared
+-- Explanation: Insert Razer as a new sponsor that has no teams attached.
+-- ----------------------------------------------------------------------------
+INSERT INTO Sponsor VALUES (6, 'Razer', 'Peripherals');
+
+-- ----------------------------------------------------------------------------
+-- Statement 10: Add Nike Sponsor - Jared
+-- Explanation: Insert Nike as a new sponsor that has no teams attached, then
+-- display the sponsor table to confirm Razer and Nike were added.
+-- ----------------------------------------------------------------------------
+INSERT INTO Sponsor VALUES (7, 'Nike', 'Apparel');
+
+SELECT * FROM Sponsor;
+
+-- ----------------------------------------------------------------------------
+-- Statement 11: Remove Nike Sponsor - Jared
+-- Explanation: Delete the sponsor Nike since it has no teams attached, then
+-- display the sponsor table to confirm it was removed.
+-- ----------------------------------------------------------------------------
+DELETE FROM Sponsor WHERE sponsor_id = 7;
+
+SELECT * FROM Sponsor;
 
 
---Intermediate statements
--- Shows each match with its game, tournament, date, and result.
+-- ============================================================================
+-- SECTION 2: INTERMEDIATE STATEMENTS (Statements 12 to 21)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Statement 12: Match Details
+-- Explanation: Show each match with its game, tournament, date, and result by
+-- joining Match with Tournament and Game.
+-- ----------------------------------------------------------------------------
 SELECT m.match_id, g.game_name, t.tournament_name, m.match_date, m.result
 FROM Match m
 JOIN Tournament t ON m.tournament_id = t.tournament_id
 JOIN Game g ON m.game_id = g.game_id;
 
-
--- Shows each team and its sponsor, including teams without sponsors.
+-- ----------------------------------------------------------------------------
+-- Statement 13: Teams and Their Sponsors
+-- Explanation: Show each team with its sponsor using left joins, so teams
+-- without a sponsor are still included.
+-- ----------------------------------------------------------------------------
 SELECT tm.team_name, s.name AS sponsor_name
 FROM Team tm
 LEFT JOIN sponsored_by sb ON tm.team_id = sb.team_id
 LEFT JOIN Sponsor s ON sb.sponsor_id = s.sponsor_id;
 
-
--- Adds up the kills for each match and only shows matches with over 20 kills.
+-- ----------------------------------------------------------------------------
+-- Statement 14: High-Kill Matches
+-- Explanation: Add up the kills for each match and only show matches with
+-- more than 20 total kills.
+-- ----------------------------------------------------------------------------
 SELECT match_id, SUM(kills) AS total_match_kills
 FROM Played_by
 GROUP BY match_id
 HAVING SUM(kills) > 20;
 
-
--- Shows players who have a higher win rate than the overall average.
+-- ----------------------------------------------------------------------------
+-- Statement 15: Above-Average Win Rate Players
+-- Explanation: Show players whose win rate is higher than the overall average
+-- win rate, using a scalar subquery.
+-- ----------------------------------------------------------------------------
 SELECT gamertag, win_rate
 FROM Player
 WHERE win_rate > (SELECT AVG(win_rate) FROM Player);
 
-
--- Gives USA players with over 70% win rate an extra 0.50%.
+-- ----------------------------------------------------------------------------
+-- Statement 16: USA Win Rate Bonus
+-- Explanation: Give USA players with a win rate over 70% an extra 0.50%.
+-- ----------------------------------------------------------------------------
 UPDATE Player
 SET win_rate = win_rate + 0.50
 WHERE country = 'USA' AND win_rate > 70.00;
 
---Complex statements
--- Gets each player's total kills and assists, then shows their gamertag.
+-- ----------------------------------------------------------------------------
+-- Statement 17: Players With Their Teams - Jared
+-- Explanation: Show each player with their team name and region, ordered by
+-- team name.
+-- ----------------------------------------------------------------------------
+SELECT p.gamertag, p.role, t.team_name, t.region
+FROM Player p
+JOIN Team t ON p.team_id = t.team_id
+ORDER BY t.team_name;
+
+-- ----------------------------------------------------------------------------
+-- Statement 18: Matches Played Per Team - Jared
+-- Explanation: Count how many matches each team has played, using a left join
+-- so teams with zero matches are still included.
+-- ----------------------------------------------------------------------------
+SELECT t.team_name, COUNT(ci.match_id) AS matches_played
+FROM Team t
+LEFT JOIN competes_in ci ON t.team_id = ci.team_id
+GROUP BY t.team_id, t.team_name;
+
+-- ----------------------------------------------------------------------------
+-- Statement 19: Average Win Rate by Region - Jared
+-- Explanation: Show the average player win rate for each team region, keeping
+-- only regions that average above 65%.
+-- ----------------------------------------------------------------------------
+SELECT t.region, ROUND(AVG(p.win_rate), 2) AS avg_win_rate
+FROM Team t
+JOIN Player p ON t.team_id = p.team_id
+GROUP BY t.region
+HAVING AVG(p.win_rate) > 65;
+
+-- ----------------------------------------------------------------------------
+-- Statement 20: Above-Average Prize Pool Tournaments - Jared
+-- Explanation: Show tournaments whose prize pool is larger than the average
+-- prize pool, using a scalar subquery.
+-- ----------------------------------------------------------------------------
+SELECT tournament_name, prize_pool
+FROM Tournament
+WHERE prize_pool > (SELECT AVG(prize_pool) FROM Tournament);
+
+-- ----------------------------------------------------------------------------
+-- Statement 21: Valorant Prize Pool Increase - Jared
+-- Explanation: Add 250000 to the prize pool of every Valorant tournament, then
+-- display the tournament table to confirm the change.
+-- ----------------------------------------------------------------------------
+UPDATE Tournament
+SET prize_pool = prize_pool + 250000
+WHERE game_id = (SELECT game_id FROM Game WHERE game_name = 'Valorant');
+
+SELECT tournament_name, prize_pool FROM Tournament;
+
+
+-- ============================================================================
+-- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 31)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Statement 22: Player Totals (CTE)
+-- Explanation: Use a CTE to total each player's kills and assists across all
+-- matches, then show them with their gamertag.
+-- ----------------------------------------------------------------------------
 WITH PlayerTotals AS (
     SELECT player_id, SUM(kills) AS total_kills, SUM(assists) AS total_assists
     FROM Played_by
@@ -262,8 +415,11 @@ SELECT p.gamertag, pt.total_kills, pt.total_assists
 FROM PlayerTotals pt
 JOIN Player p ON pt.player_id = p.player_id;
 
-
--- Ranks players by their KDA, with the highest KDA ranked first.
+-- ----------------------------------------------------------------------------
+-- Statement 23: KDA Ranking (Window Function)
+-- Explanation: Rank every player match performance by KDA using DENSE_RANK,
+-- with the highest KDA ranked first.
+-- ----------------------------------------------------------------------------
 SELECT p.gamertag, g.game_name, pb.kda,
        DENSE_RANK() OVER (ORDER BY pb.kda DESC) AS overall_kda_rank
 FROM Played_by pb
@@ -271,24 +427,33 @@ JOIN Player p ON pb.player_id = p.player_id
 JOIN Match m ON pb.match_id = m.match_id
 JOIN Game g ON m.game_id = g.game_id;
 
-
--- Shows teams that have played in at least one match.
+-- ----------------------------------------------------------------------------
+-- Statement 24: Teams That Have Played (EXISTS)
+-- Explanation: Show teams that have played in at least one match, using a
+-- correlated EXISTS subquery.
+-- ----------------------------------------------------------------------------
 SELECT t.team_name, t.region
 FROM Team t
 WHERE EXISTS (
-    SELECT 1 
-    FROM competes_in ci 
+    SELECT 1
+    FROM competes_in ci
     WHERE ci.team_id = t.team_id
 );
 
-
--- Combines team names and sponsor names into one list.
+-- ----------------------------------------------------------------------------
+-- Statement 25: Teams and Sponsors Combined (UNION)
+-- Explanation: Combine team names and sponsor names into a single list,
+-- labeling each entry by type.
+-- ----------------------------------------------------------------------------
 SELECT team_name AS organization_name, 'Esports Team' AS organization_type FROM Team
 UNION
 SELECT name AS organization_name, 'Corporate Sponsor' AS organization_type FROM Sponsor;
 
-
--- Labels each player's match performance based on their KDA.
+-- ----------------------------------------------------------------------------
+-- Statement 26: Performance Rating (CASE)
+-- Explanation: Label each player's match performance as MVP, Strong, or
+-- Standard based on their KDA, using a CASE expression.
+-- ----------------------------------------------------------------------------
 SELECT p.gamertag, pb.match_id, pb.kda,
        CASE
            WHEN pb.kda >= 5.00 THEN 'MVP Performance'
@@ -298,85 +463,12 @@ SELECT p.gamertag, pb.match_id, pb.kda,
 FROM Played_by pb
 JOIN Player p ON pb.player_id = p.player_id;
 
-
-
-
-
---Simple statements
--- Lists every team in a North America and ordered alphabetically by team name.
-SELECT team_name, region
-FROM Team
-WHERE region LIKE '%North America%'
-ORDER BY team_name;
-
-
--- Finds the largest prize pool, the total prize money, and the number of tournaments.
-SELECT MAX(prize_pool) AS largest_prize_pool,
-       SUM(prize_pool) AS total_prize_money,
-       COUNT(*) AS total_tournaments
-FROM Tournament;
-
-
--- Adds a new professional team: Cloud9 to teams with no matches played.
-INSERT INTO Team VALUES (7, 'Cloud9', 'North America');
--- Confirming Cloud9 was added to the team table.
-SELECT * FROM Team;
-
-
--- Adds 2 new sponsors: Razer and Nike to sponsors with no teams sponsored.
-INSERT INTO Sponsor VALUES (6, 'Razer', 'Peripherals');
-INSERT INTO Sponsor VALUES (7, 'Nike', 'Apparel');
--- Confirming the sponsors were added to the table.
-SELECT * FROM Sponsor;
-
-
--- Deletes the sponsor 'Nike' since it has no teams attached.
-DELETE FROM Sponsor WHERE sponsor_id = 7;
--- Confirming the sponsor 'Nike' was removed from the table.
-SELECT * FROM Sponsor;
-
-
-
---Intermediate statements
--- Shows each player with their team name and region, ordered by team.
-SELECT p.gamertag, p.role, t.team_name, t.region
-FROM Player p
-JOIN Team t ON p.team_id = t.team_id
-ORDER BY t.team_name;
-
-
--- Counts how many matches each team has played, including teams with zero matches.
-SELECT t.team_name, COUNT(ci.match_id) AS matches_played
-FROM Team t
-LEFT JOIN competes_in ci ON t.team_id = ci.team_id
-GROUP BY t.team_id, t.team_name;
-
-
--- Shows the average player win rate for each team region, only for regions averaging above 65%.
-SELECT t.region, ROUND(AVG(p.win_rate), 2) AS avg_win_rate
-FROM Team t
-JOIN Player p ON t.team_id = p.team_id
-GROUP BY t.region
-HAVING AVG(p.win_rate) > 65;
-
-
--- Shows tournaments whose prize pool is larger than the average prize pool.
-SELECT tournament_name, prize_pool
-FROM Tournament
-WHERE prize_pool > (SELECT AVG(prize_pool) FROM Tournament);
-
-
--- Adds 250000 to the prize pool of every Valorant tournament.
-UPDATE Tournament
-SET prize_pool = prize_pool + 250000
-WHERE game_id = (SELECT game_id FROM Game WHERE game_name = 'Valorant');
--- Confirming the Valorant tournament prize pool increased by 250000.
-SELECT tournament_name, prize_pool FROM Tournament;
-
-
-
---Complex statements
--- Creates a view combining each player's per-match stats with their team, game, and tournament.
+-- ----------------------------------------------------------------------------
+-- Statement 27: Player Match Stats View (CREATE VIEW) - Jared
+-- Explanation: Create a view combining each player's per-match stats with
+-- their team, game, and tournament, then query it to show each game's average
+-- kills per player.
+-- ----------------------------------------------------------------------------
 CREATE VIEW PlayerMatchStats AS
 SELECT p.gamertag, t.team_name, g.game_name, tr.tournament_name,
        pb.kills, pb.deaths, pb.assists, pb.kda
@@ -386,13 +478,16 @@ JOIN Team t ON p.team_id = t.team_id
 JOIN Match m ON pb.match_id = m.match_id
 JOIN Game g ON m.game_id = g.game_id
 JOIN Tournament tr ON m.tournament_id = tr.tournament_id;
--- Uses the view to show each game's average kills per player.
+
 SELECT game_name, ROUND(AVG(kills), 2) AS avg_kills
 FROM PlayerMatchStats
 GROUP BY game_name;
 
-
--- Finds teams that have a sponsor but are not sponsored by Red Bull, using EXCEPT.
+-- ----------------------------------------------------------------------------
+-- Statement 28: Sponsored Teams Excluding Red Bull (EXCEPT) - Jared
+-- Explanation: Find teams that have a sponsor but are not sponsored by Red
+-- Bull, using the EXCEPT set operation.
+-- ----------------------------------------------------------------------------
 SELECT t.team_name
 FROM Team t
 JOIN sponsored_by sb ON t.team_id = sb.team_id
@@ -403,8 +498,11 @@ JOIN sponsored_by sb ON t.team_id = sb.team_id
 JOIN Sponsor s ON sb.sponsor_id = s.sponsor_id
 WHERE s.name = 'Red Bull';
 
-
--- Uses a CTE and ROW_NUMBER to find the highest-KDA player in each game.
+-- ----------------------------------------------------------------------------
+-- Statement 29: Top KDA Player Per Game (CTE + ROW_NUMBER) - Jared
+-- Explanation: Use a CTE and ROW_NUMBER partitioned by game to find the
+-- highest-KDA player in each game.
+-- ----------------------------------------------------------------------------
 WITH RankedPlayers AS (
     SELECT g.game_name, p.gamertag, pb.kda,
            ROW_NUMBER() OVER (PARTITION BY g.game_name ORDER BY pb.kda DESC) AS rn
@@ -417,8 +515,11 @@ SELECT game_name, gamertag, kda
 FROM RankedPlayers
 WHERE rn = 1;
 
-
--- Creates a trigger that automatically calculates KDA when a stat row is inserted without one.
+-- ----------------------------------------------------------------------------
+-- Statement 30: Automatic KDA Trigger (CREATE TRIGGER) - Jared
+-- Explanation: Create a trigger that automatically calculates KDA when a stat
+-- row is inserted without one.
+-- ----------------------------------------------------------------------------
 CREATE TRIGGER calc_kda_after_insert
 AFTER INSERT ON Played_by
 WHEN NEW.kda IS NULL
@@ -428,9 +529,12 @@ BEGIN
     WHERE match_id = NEW.match_id AND player_id = NEW.player_id;
 END;
 
-
--- Inserts a stat row with no KDA so the trigger fills it in automatically.
+-- ----------------------------------------------------------------------------
+-- Statement 31: Fire the KDA Trigger - Jared
+-- Explanation: Insert a stat row with no KDA so the trigger fills it in
+-- automatically, then display the new row to confirm the KDA is 3.0.
+-- ----------------------------------------------------------------------------
 INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
 VALUES (1, 3, 10, 5, 5);
--- Confirming the trigger calculated the KDA (should be 3.0) for the new row.
+
 SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
