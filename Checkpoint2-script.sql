@@ -278,7 +278,7 @@ ORDER BY prize_pool DESC;
 -- Statement 03: Average Player Win Rate
 -- Explanation: Compute the average win rate across all players.
 -- ----------------------------------------------------------------------------
-SELECT AVG(win_rate) AS average_player_win_rate
+SELECT AVG(win_rate) AS avg_player_win_rate
 FROM Player;
 
 -- ----------------------------------------------------------------------------
