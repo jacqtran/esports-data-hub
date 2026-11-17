@@ -10,7 +10,7 @@
 -- ============================================================================
 -- No modifications made to the Checkpoint 1 schema.
 -- ============================================================================
--- 
+--
 -- ============================================================================
 -- MEMBER CONTRIBUTIONS SUMMARY (GROUPED AT THE TOP)
 -- ============================================================================
@@ -38,7 +38,6 @@
 -- Statement 19: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 20: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 21: Jacqueline Tran: 0%, Jared Gonzales: 100%
--- 
 --
 -- SECTION 3: COMPLEX STATEMENTS
 -- Statement 22: Jacqueline Tran: 100%, Jared Gonzales: 0%
@@ -279,21 +278,25 @@ FROM Player;
 
 -- ----------------------------------------------------------------------------
 -- Statement 04: Add Monster Energy Sponsor
--- Explanation: Insert Monster Energy as a new sponsor.
+-- Explanation: Insert Monster Energy as a new sponsor, then display that
+-- sponsor row to confirm it was added.
 -- ----------------------------------------------------------------------------
-INSERT INTO Sponsor 
+INSERT INTO Sponsor
 VALUES (5, 'Monster Energy', 'Beverage');
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
 
 -- ----------------------------------------------------------------------------
 -- Statement 05: Update Monster Energy Sponsor Type
--- Explanation: Change the sponsor type of Monster Energy to Energy Drink.
+-- Explanation: Change the sponsor type of Monster Energy to Energy Drink, then
+-- display that sponsor row to confirm the change.
 -- ----------------------------------------------------------------------------
-UPDATE Sponsor 
-SET type = 'Energy Drink' 
+UPDATE Sponsor
+SET type = 'Energy Drink'
 WHERE sponsor_id = 5;
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
@@ -328,15 +331,19 @@ INSERT INTO Team VALUES (7, 'Cloud9', 'North America');
 SELECT * FROM Team;
 
 -- ----------------------------------------------------------------------------
--- Statement 09: Add Razer Sponsor
--- Explanation: Insert Razer as a new sponsor that has no teams attached.
+-- Statement 09: USA Players by Win Rate
+-- Explanation: List every player from the USA with their role and win rate,
+-- sorted from the highest win rate to the lowest.
 -- ----------------------------------------------------------------------------
-INSERT INTO Sponsor VALUES (6, 'Razer', 'Peripherals');
+SELECT gamertag, role, win_rate
+FROM Player
+WHERE country = 'USA'
+ORDER BY win_rate DESC;
 
 -- ----------------------------------------------------------------------------
 -- Statement 10: Add Nike Sponsor
 -- Explanation: Insert Nike as a new sponsor that has no teams attached, then
--- display the sponsor table to confirm Razer and Nike were added.
+-- display the sponsor table to confirm Nike was added.
 -- ----------------------------------------------------------------------------
 INSERT INTO Sponsor VALUES (7, 'Nike', 'Apparel');
 
@@ -397,7 +404,8 @@ WHERE win_rate > (SELECT AVG(win_rate) FROM Player);
 
 -- ----------------------------------------------------------------------------
 -- Statement 16: USA Win Rate Bonus
--- Explanation: Give USA players with a win rate over 70% an extra 0.50%.
+-- Explanation: Give USA players with a win rate over 70% an extra 0.50%, then
+-- display the USA players to confirm the new win rates.
 -- ----------------------------------------------------------------------------
 UPDATE Player
 SET win_rate = win_rate + 0.50
@@ -409,8 +417,8 @@ WHERE country = 'USA';
 
 -- ----------------------------------------------------------------------------
 -- Statement 17: Players With Their Teams
--- Explanation: Show each player with their team name and region, ordered by
--- team name.
+-- Explanation: Show each player with their team name and region that's ordered
+-- by team name.
 -- ----------------------------------------------------------------------------
 SELECT p.gamertag, p.role, t.team_name, t.region
 FROM Player p
@@ -419,7 +427,7 @@ ORDER BY t.team_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 18: Matches Played Per Team
--- Explanation: Count how many matches each team has played, using a left join
+-- Explanation: Count how many matches each team has played using a left join
 -- so teams with zero matches are still included.
 -- ----------------------------------------------------------------------------
 SELECT t.team_name, COUNT(ci.match_id) AS matches_played
@@ -429,8 +437,8 @@ GROUP BY t.team_id, t.team_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 19: Average Win Rate by Region
--- Explanation: Show the average player win rate for each team region, keeping
--- only regions that average above 65%.
+-- Explanation: Show the average player win rate for each team region and only
+-- include regions that average above 65%.
 -- ----------------------------------------------------------------------------
 SELECT t.region, ROUND(AVG(p.win_rate), 2) AS avg_win_rate
 FROM Team t
@@ -460,7 +468,7 @@ SELECT tournament_name, prize_pool FROM Tournament;
 
 
 -- ============================================================================
--- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 31)
+-- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 32)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -527,8 +535,8 @@ JOIN Player p ON pb.player_id = p.player_id;
 
 -- ----------------------------------------------------------------------------
 -- Statement 27: Player Match Stats View (CREATE VIEW)
--- Explanation: Create a view combining each player's per-match stats with
--- their team, game, and tournament, then query it to show each game's average
+-- Explanation: Create a view combining each player's match stats with
+-- their team, game, and tournament. Then, query it to show each game's average
 -- kills per player.
 -- ----------------------------------------------------------------------------
 CREATE VIEW PlayerMatchStats AS
@@ -547,8 +555,8 @@ GROUP BY game_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 28: Sponsored Teams Excluding Red Bull (EXCEPT)
--- Explanation: Find teams that have a sponsor but are not sponsored by Red
--- Bull, using the EXCEPT set operation.
+-- Explanation: Find teams that have a sponsor, but not by Red Bull,
+-- using EXCEPT set operation.
 -- ----------------------------------------------------------------------------
 SELECT t.team_name
 FROM Team t
@@ -578,31 +586,53 @@ FROM RankedPlayers
 WHERE rn = 1;
 
 -- ----------------------------------------------------------------------------
--- Statement 30: Automatic KDA Trigger (CREATE TRIGGER)
--- Explanation: Create a trigger that automatically calculates KDA when a stat
--- row is inserted without one.
+-- Statement 30: Multi-Action Stat Trigger (CREATE TRIGGER)
+-- Explanation: Create a trigger that runs two actions after each insert on
+-- Played_by. The first calculates any missing KDA value and the second gives
+-- a win rate bonus to players with 10+ kills.
 -- ----------------------------------------------------------------------------
 CREATE TRIGGER calc_kda_after_insert
 AFTER INSERT ON Played_by
-WHEN NEW.kda IS NULL
 BEGIN
     UPDATE Played_by
     SET kda = ROUND((NEW.kills + NEW.assists) * 1.0 / MAX(NEW.deaths, 1), 2)
-    WHERE match_id = NEW.match_id AND player_id = NEW.player_id;
+    WHERE match_id = NEW.match_id AND player_id = NEW.player_id
+      AND NEW.kda IS NULL;
+
+    UPDATE Player
+    SET win_rate = MIN(100, win_rate + 0.25)
+    WHERE player_id = NEW.player_id AND NEW.kills >= 10;
 END;
 
 -- ----------------------------------------------------------------------------
--- Statement 31: Fire the KDA Trigger
--- Explanation: Insert a stat row with no KDA so the trigger fills it in
--- automatically, then display the new row to confirm the KDA is 3.0.
+-- Statement 31: Fire the Trigger and Rate the Result (CTE + CASE)
+-- Explanation: Insert a stat row with no KDA so the trigger fires, then show
+-- the new row with its calculated KDA and win rate bonus. A CTE retrieves that
+-- specific row from Played_by, and a CASE expression rates the performance as
+-- MVP, Strong, or Standard based on KDA. Played_by row is displayed to 
+-- confirm that the KDA was added. 
 -- ----------------------------------------------------------------------------
 INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
 VALUES (1, 3, 10, 5, 5);
 
+WITH NewRow AS (
+    SELECT match_id, player_id, kills, kda
+    FROM Played_by
+    WHERE match_id = 1 AND player_id = 3
+)
+SELECT p.gamertag, nr.kills, nr.kda, p.win_rate,
+       CASE
+           WHEN nr.kda >= 5.00 THEN 'MVP Performance'
+           WHEN nr.kda >= 2.00 THEN 'Strong Performance'
+           ELSE 'Standard Performance'
+       END AS performance_rating
+FROM NewRow nr
+JOIN Player p ON nr.player_id = p.player_id;
+
 SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
 
 -- ----------------------------------------------------------------------------
--- Statement 32: Teams Without Matches - Jacqueline
+-- Statement 32: Teams Without Matches
 -- Explanation: Show teams that have not played in any matches, using a
 -- NOT EXISTS subquery.
 -- ----------------------------------------------------------------------------
