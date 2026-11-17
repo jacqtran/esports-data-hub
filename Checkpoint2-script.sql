@@ -542,8 +542,8 @@ JOIN Player p ON pb.player_id = p.player_id;
 
 -- ----------------------------------------------------------------------------
 -- Statement 27: Player Match Stats View (CREATE VIEW)
--- Explanation: Create a view combining each player's per-match stats with
--- their team, game, and tournament, then query it to show each game's average
+-- Explanation: Create a view combining each player's match stats with
+-- their team, game, and tournament. Then, query it to show each game's average
 -- kills per player.
 -- ----------------------------------------------------------------------------
 CREATE VIEW PlayerMatchStats AS
@@ -562,8 +562,8 @@ GROUP BY game_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 28: Sponsored Teams Excluding Red Bull (EXCEPT)
--- Explanation: Find teams that have a sponsor but are not sponsored by Red
--- Bull, using the EXCEPT set operation.
+-- Explanation: Find teams that have a sponsor, but not by Red Bull,
+-- using EXCEPT set operation.
 -- ----------------------------------------------------------------------------
 SELECT t.team_name
 FROM Team t
@@ -595,8 +595,8 @@ WHERE rn = 1;
 -- ----------------------------------------------------------------------------
 -- Statement 30: Multi-Action Stat Trigger (CREATE TRIGGER)
 -- Explanation: Create a trigger that runs two actions after each insert on
--- Played_by. The first calculates any missing KDA value, and the second gives
--- a win rate bonus to players with 10 or more kills.
+-- Played_by. The first calculates any missing KDA value and the second gives
+-- a win rate bonus to players with 10+ kills.
 -- ----------------------------------------------------------------------------
 CREATE TRIGGER calc_kda_after_insert
 AFTER INSERT ON Played_by
@@ -613,10 +613,11 @@ END;
 
 -- ----------------------------------------------------------------------------
 -- Statement 31: Fire the Trigger and Rate the Result (CTE + CASE)
--- Explanation: Insert a stat row with no KDA so the trigger fires, then use a
--- CTE and a CASE expression to show the new row's calculated KDA, win rate
--- bonus, and an MVP, Strong, or Standard rating. The raw Played_by row is then
--- displayed to confirm the KDA was filled in.
+-- Explanation: Insert a stat row with no KDA so the trigger fires, then show
+-- the new row with its calculated KDA and win rate bonus. A CTE retrieves that
+-- specific row from Played_by, and a CASE expression rates the performance as
+-- MVP, Strong, or Standard based on KDA. Played_by row is displayed to 
+-- confirm that the KDA was added. 
 -- ----------------------------------------------------------------------------
 INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
 VALUES (1, 3, 10, 5, 5);
