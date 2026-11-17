@@ -8,13 +8,14 @@
 -- ============================================================================
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
--- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both of the foreign 
--- keys in Played_by (match_id and player_id), to delete the stats rows so it
--- doesn't cause any errors.
+-- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both foreign keys in
+-- Played_by (match_id and player_id). Now when a match or player is deleted,
+-- their stat rows are deleted too instead of causing a foreign key error.
 -- 2. New View: Added the PlayerMatchStats view in Statement 27, so it shows
 -- the player's stats with their team, game, and tournament all together.
--- 3. New Trigger: Added the calc_kda_after_insert trigger in Statement 30 that
--- calculates KDA when a stat row is inserted without the value.
+-- 3. New Trigger: Added the calc_kda_after_insert trigger in Statement 30. When
+-- a stat row is inserted, it calculates the KDA if it is missing and gives the
+-- player a small win rate bonus for 10 or more kills.
 -- ============================================================================
 
 -- ============================================================================
@@ -44,7 +45,7 @@
 -- Statement 19: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 20: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 21: Jacqueline Tran: 0%, Jared Gonzales: 100%
--- 
+--
 -- SECTION 3: COMPLEX STATEMENTS
 -- Statement 22: Jacqueline Tran: 100%, Jared Gonzales: 0%
 -- Statement 23: Jacqueline Tran: 100%, Jared Gonzales: 0%
@@ -284,21 +285,25 @@ FROM Player;
 
 -- ----------------------------------------------------------------------------
 -- Statement 04: Add Monster Energy Sponsor
--- Explanation: Insert Monster Energy as a new sponsor.
+-- Explanation: Insert Monster Energy as a new sponsor, then display that
+-- sponsor row to confirm it was added.
 -- ----------------------------------------------------------------------------
-INSERT INTO Sponsor 
+INSERT INTO Sponsor
 VALUES (5, 'Monster Energy', 'Beverage');
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
 
 -- ----------------------------------------------------------------------------
 -- Statement 05: Update Monster Energy Sponsor Type
--- Explanation: Change the sponsor type of Monster Energy to Energy Drink.
+-- Explanation: Change the sponsor type of Monster Energy to Energy Drink, then
+-- display that sponsor row to confirm the change.
 -- ----------------------------------------------------------------------------
-UPDATE Sponsor 
-SET type = 'Energy Drink' 
+UPDATE Sponsor
+SET type = 'Energy Drink'
 WHERE sponsor_id = 5;
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
@@ -406,7 +411,8 @@ WHERE win_rate > (SELECT AVG(win_rate) FROM Player);
 
 -- ----------------------------------------------------------------------------
 -- Statement 16: USA Win Rate Bonus
--- Explanation: Give USA players with a win rate over 70% an extra 0.50%.
+-- Explanation: Give USA players with a win rate over 70% an extra 0.50%, then
+-- display the USA players to confirm the new win rates.
 -- ----------------------------------------------------------------------------
 UPDATE Player
 SET win_rate = win_rate + 0.50
@@ -607,10 +613,10 @@ END;
 
 -- ----------------------------------------------------------------------------
 -- Statement 31: Fire the Trigger and Rate the Result (CTE + CASE)
--- Explanation: Insert a stat row with no KDA so the trigger fires, then show
--- the new row with its calculated KDA and win rate bonus. A CTE retrieves that
--- specific row from Played_by, and a CASE expression rates the performance as
--- MVP, Strong, or Standard based on KDA.
+-- Explanation: Insert a stat row with no KDA so the trigger fires, then use a
+-- CTE and a CASE expression to show the new row's calculated KDA, win rate
+-- bonus, and an MVP, Strong, or Standard rating. The raw Played_by row is then
+-- displayed to confirm the KDA was filled in.
 -- ----------------------------------------------------------------------------
 INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
 VALUES (1, 3, 10, 5, 5);
@@ -628,6 +634,7 @@ SELECT p.gamertag, nr.kills, nr.kda, p.win_rate,
        END AS performance_rating
 FROM NewRow nr
 JOIN Player p ON nr.player_id = p.player_id;
+
 SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
 
 -- ----------------------------------------------------------------------------
