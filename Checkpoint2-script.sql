@@ -17,6 +17,48 @@
 -- calculates KDA when a stat row is inserted without the value.
 -- ============================================================================
 
+-- ============================================================================
+-- MEMBER CONTRIBUTIONS SUMMARY (GROUPED AT THE TOP)
+-- ============================================================================
+-- SECTION 1: SIMPLE STATEMENTS
+-- Statement 01: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 02: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 03: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 04: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 05: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 06: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 07: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 08: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 09: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 10: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 11: Jacqueline Tran: 0%, Jared Gonzales: 100%
+--
+-- SECTION 2: INTERMEDIATE STATEMENTS
+-- Statement 12: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 13: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 14: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 15: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 16: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 17: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 18: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 19: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 20: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 21: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- 
+-- SECTION 3: COMPLEX STATEMENTS
+-- Statement 22: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 23: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 24: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 25: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 26: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 27: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 28: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 29: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 30: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 31: Jacqueline Tran: 0%, Jared Gonzales: 100%
+-- Statement 32: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- ============================================================================
+
 PRAGMA foreign_keys = ON;
 .headers on
 .mode column
@@ -217,7 +259,7 @@ INSERT INTO competes_in VALUES (6, 3);
 
 -- ----------------------------------------------------------------------------
 -- Statement 01: Shooter and Battle Royale Games
--- Explanation: Retrieve the name and developer of every game whose genre is
+-- Explanation: Get the name and developer of every game whose genre is
 -- a shooter or a battle royale.
 -- ----------------------------------------------------------------------------
 SELECT game_name, developer
@@ -244,13 +286,22 @@ FROM Player;
 -- Statement 04: Add Monster Energy Sponsor
 -- Explanation: Insert Monster Energy as a new sponsor.
 -- ----------------------------------------------------------------------------
-INSERT INTO Sponsor VALUES (5, 'Monster Energy', 'Beverage');
+INSERT INTO Sponsor 
+VALUES (5, 'Monster Energy', 'Beverage');
+SELECT *
+FROM Sponsor
+WHERE sponsor_id = 5;
 
 -- ----------------------------------------------------------------------------
 -- Statement 05: Update Monster Energy Sponsor Type
 -- Explanation: Change the sponsor type of Monster Energy to Energy Drink.
 -- ----------------------------------------------------------------------------
-UPDATE Sponsor SET type = 'Energy Drink' WHERE sponsor_id = 5;
+UPDATE Sponsor 
+SET type = 'Energy Drink' 
+WHERE sponsor_id = 5;
+SELECT *
+FROM Sponsor
+WHERE sponsor_id = 5;
 
 -- ----------------------------------------------------------------------------
 -- Statement 06: North America Teams
@@ -361,6 +412,10 @@ UPDATE Player
 SET win_rate = win_rate + 0.50
 WHERE country = 'USA' AND win_rate > 70.00;
 
+SELECT gamertag, country, win_rate
+FROM Player
+WHERE country = 'USA';
+
 -- ----------------------------------------------------------------------------
 -- Statement 17: Players With Their Teams
 -- Explanation: Show each player with their team name and region that's ordered
@@ -414,7 +469,7 @@ SELECT tournament_name, prize_pool FROM Tournament;
 
 
 -- ============================================================================
--- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 31)
+-- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 32)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -573,3 +628,17 @@ SELECT p.gamertag, nr.kills, nr.kda, p.win_rate,
        END AS performance_rating
 FROM NewRow nr
 JOIN Player p ON nr.player_id = p.player_id;
+SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
+
+-- ----------------------------------------------------------------------------
+-- Statement 32: Teams Without Matches
+-- Explanation: Show teams that have not played in any matches, using a
+-- NOT EXISTS subquery.
+-- ----------------------------------------------------------------------------
+SELECT t.team_name, t.region
+FROM Team t
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM competes_in ci
+    WHERE ci.team_id = t.team_id
+);
