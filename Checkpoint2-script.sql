@@ -8,13 +8,14 @@
 -- ============================================================================
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
--- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both of the foreign 
--- keys in Played_by (match_id and player_id), to delete the stats rows so it
--- doesn't cause any errors.
+-- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both foreign keys in
+-- Played_by (match_id and player_id). Now when a match or player is deleted,
+-- their stat rows are deleted too instead of causing a foreign key error.
 -- 2. New View: Added the PlayerMatchStats view in Statement 27, so it shows
 -- the player's stats with their team, game, and tournament all together.
--- 3. New Trigger: Added the calc_kda_after_insert trigger in Statement 30 that
--- calculates KDA when a stat row is inserted without the value.
+-- 3. New Trigger: Added the calc_kda_after_insert trigger in Statement 30. When
+-- a stat row is inserted, it calculates the KDA if it is missing and gives the
+-- player a small win rate bonus for 10 or more kills.
 -- ============================================================================
 
 -- ============================================================================
@@ -44,7 +45,7 @@
 -- Statement 19: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 20: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 21: Jacqueline Tran: 0%, Jared Gonzales: 100%
--- 
+--
 -- SECTION 3: COMPLEX STATEMENTS
 -- Statement 22: Jacqueline Tran: 100%, Jared Gonzales: 0%
 -- Statement 23: Jacqueline Tran: 100%, Jared Gonzales: 0%
@@ -284,21 +285,25 @@ FROM Player;
 
 -- ----------------------------------------------------------------------------
 -- Statement 04: Add Monster Energy Sponsor
--- Explanation: Insert Monster Energy as a new sponsor.
+-- Explanation: Insert Monster Energy as a new sponsor, then display that
+-- sponsor row to confirm it was added.
 -- ----------------------------------------------------------------------------
-INSERT INTO Sponsor 
+INSERT INTO Sponsor
 VALUES (5, 'Monster Energy', 'Beverage');
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
 
 -- ----------------------------------------------------------------------------
 -- Statement 05: Update Monster Energy Sponsor Type
--- Explanation: Change the sponsor type of Monster Energy to Energy Drink.
+-- Explanation: Change the sponsor type of Monster Energy to Energy Drink, then
+-- display that sponsor row to confirm the change.
 -- ----------------------------------------------------------------------------
-UPDATE Sponsor 
-SET type = 'Energy Drink' 
+UPDATE Sponsor
+SET type = 'Energy Drink'
 WHERE sponsor_id = 5;
+
 SELECT *
 FROM Sponsor
 WHERE sponsor_id = 5;
@@ -406,7 +411,8 @@ WHERE win_rate > (SELECT AVG(win_rate) FROM Player);
 
 -- ----------------------------------------------------------------------------
 -- Statement 16: USA Win Rate Bonus
--- Explanation: Give USA players with a win rate over 70% an extra 0.50%.
+-- Explanation: Give USA players with a win rate over 70% an extra 0.50%, then
+-- display the USA players to confirm the new win rates.
 -- ----------------------------------------------------------------------------
 UPDATE Player
 SET win_rate = win_rate + 0.50
@@ -536,8 +542,8 @@ JOIN Player p ON pb.player_id = p.player_id;
 
 -- ----------------------------------------------------------------------------
 -- Statement 27: Player Match Stats View (CREATE VIEW)
--- Explanation: Create a view combining each player's per-match stats with
--- their team, game, and tournament, then query it to show each game's average
+-- Explanation: Create a view combining each player's match stats with
+-- their team, game, and tournament. Then, query it to show each game's average
 -- kills per player.
 -- ----------------------------------------------------------------------------
 CREATE VIEW PlayerMatchStats AS
@@ -556,8 +562,8 @@ GROUP BY game_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 28: Sponsored Teams Excluding Red Bull (EXCEPT)
--- Explanation: Find teams that have a sponsor but are not sponsored by Red
--- Bull, using the EXCEPT set operation.
+-- Explanation: Find teams that have a sponsor, but not by Red Bull,
+-- using EXCEPT set operation.
 -- ----------------------------------------------------------------------------
 SELECT t.team_name
 FROM Team t
@@ -589,8 +595,8 @@ WHERE rn = 1;
 -- ----------------------------------------------------------------------------
 -- Statement 30: Multi-Action Stat Trigger (CREATE TRIGGER)
 -- Explanation: Create a trigger that runs two actions after each insert on
--- Played_by. The first calculates any missing KDA value, and the second gives
--- a win rate bonus to players with 10 or more kills.
+-- Played_by. The first calculates any missing KDA value and the second gives
+-- a win rate bonus to players with 10+ kills.
 -- ----------------------------------------------------------------------------
 CREATE TRIGGER calc_kda_after_insert
 AFTER INSERT ON Played_by
@@ -610,7 +616,8 @@ END;
 -- Explanation: Insert a stat row with no KDA so the trigger fires, then show
 -- the new row with its calculated KDA and win rate bonus. A CTE retrieves that
 -- specific row from Played_by, and a CASE expression rates the performance as
--- MVP, Strong, or Standard based on KDA.
+-- MVP, Strong, or Standard based on KDA. Played_by row is displayed to 
+-- confirm that the KDA was added. 
 -- ----------------------------------------------------------------------------
 INSERT INTO Played_by (match_id, player_id, kills, deaths, assists)
 VALUES (1, 3, 10, 5, 5);
@@ -628,6 +635,7 @@ SELECT p.gamertag, nr.kills, nr.kda, p.win_rate,
        END AS performance_rating
 FROM NewRow nr
 JOIN Player p ON nr.player_id = p.player_id;
+
 SELECT * FROM Played_by WHERE match_id = 1 AND player_id = 3;
 
 -- ----------------------------------------------------------------------------
