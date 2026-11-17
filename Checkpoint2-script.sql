@@ -4,20 +4,13 @@
 -- Team Members: Jacqueline Tran, Jared Gonzales
 -- File: Checkpoint2-script.sql
 -- ============================================================================
-
+--
 -- ============================================================================
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
--- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both foreign keys in
--- Played_by (match_id and player_id). Now when a match or player is deleted,
--- their stat rows are deleted too instead of causing a foreign key error.
--- 2. New View: Added the PlayerMatchStats view in Statement 27, so it shows
--- the player's stats with their team, game, and tournament all together.
--- 3. New Trigger: Added the calc_kda_after_insert trigger in Statement 30. When
--- a stat row is inserted, it calculates the KDA if it is missing and gives the
--- player a small win rate bonus for 10 or more kills.
+-- No modifications made to the Checkpoint 1 schema.
 -- ============================================================================
-
+--
 -- ============================================================================
 -- MEMBER CONTRIBUTIONS SUMMARY (GROUPED AT THE TOP)
 -- ============================================================================
