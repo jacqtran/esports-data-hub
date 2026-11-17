@@ -8,7 +8,12 @@
 -- ============================================================================
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
--- No modifications made to the Checkpoint 1 schema.
+-- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both foreign keys in
+--    Played_by (match_id and player_id), so deleting a match or player also
+--    deletes their stat rows instead of causing a foreign key error.
+-- 2. New View: Added the PlayerMatchStats view (Statement 27).
+-- 3. New Trigger: Added the calc_kda_after_insert trigger (Statement 30). It
+--    fills in a missing KDA and gives a small win rate bonus for 10+ kills.
 -- ============================================================================
 --
 -- ============================================================================
