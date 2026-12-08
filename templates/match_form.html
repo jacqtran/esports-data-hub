@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Record a match · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Record a match</h1>
+  <p class="muted">Saves a Match row, two competes_in rows and one Played_by row per player in a single transaction.
+    KDA is left empty so the <code>calc_kda_after_insert</code> trigger calculates it.</p></header>
+
+<form class="filters card" method="get">
+  <label>1. Tournament
+    <select name="tournament_id" onchange="this.form.submit()">
+      <option value="">Choose…</option>
+      {% for t in lists().tournaments %}<option value="{{ t.tournament_id }}" {{ 'selected' if t.tournament_id == tournament_id }}>{{ t.tournament_name }} ({{ t.game_name }})</option>{% endfor %}
+    </select>
+  </label>
+  {% if tournament %}
+  <label>2. Team A
+    <select name="team_a" required><option value="">Choose…</option>
+      {% for t in entrants %}<option value="{{ t.team_id }}" {{ 'selected' if t.team_id == team_a }}>{{ t.team_name }}</option>{% endfor %}</select>
+  </label>
+  <label>Team B
+    <select name="team_b" required><option value="">Choose…</option>
+      {% for t in entrants %}<option value="{{ t.team_id }}" {{ 'selected' if t.team_id == team_b }}>{{ t.team_name }}</option>{% endfor %}</select>
+  </label>
+  <button class="btn" type="submit">Load rosters</button>
+  {% endif %}
+</form>
+{% if tournament and entrants | length < 2 %}
+  <p class="muted">This tournament needs at least two entered teams. Enter teams from its <a href="{{ url_for('standings', tournament_id=tournament.tournament_id) }}">standings page</a>.</p>
+{% endif %}
+
+{% if ready %}
+<form method="post" class="card">
+  <input type="hidden" name="tournament_id" value="{{ tournament.tournament_id }}">
+  <input type="hidden" name="team_a" value="{{ team_a }}">
+  <input type="hidden" name="team_b" value="{{ team_b }}">
+  <div class="form-grid">
+    <label>3. Match date
+      <input type="date" name="match_date" required value="{{ form.get('match_date', tournament.start_date or '') }}">
+    </label>
+    <fieldset class="winner"><legend>Winner</legend>
+      {% for tid, plist in rosters.items() %}
+        {% set tname = (entrants | selectattr('team_id', 'equalto', tid) | first).team_name %}
+        <label class="check"><input type="radio" name="winner" value="{{ tid }}" required {{ 'checked' if form.get('winner') == tid|string }}> {{ tname }}</label>
+      {% endfor %}
+    </fieldset>
+  </div>
+
+  <p class="muted">4. Player stats. Leave a row blank if that player didn't play.</p>
+  <div class="split">
+  {% for tid, plist in rosters.items() %}
+    <div>
+      <h3>{{ (entrants | selectattr('team_id', 'equalto', tid) | first).team_name }}</h3>
+      <table class="stat-entry">
+        <thead><tr><th>Player</th><th>K</th><th>D</th><th>A</th></tr></thead>
+        <tbody>
+        {% for p in plist %}
+          <tr><td>{{ p.gamertag }}</td>
+            {% for f in ['kills', 'deaths', 'assists'] %}
+              {% set key = f ~ '_' ~ p.player_id %}
+              <td><input type="number" min="0" name="{{ key }}" value="{{ form.get(key, '') }}"></td>
+            {% endfor %}</tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No players on this team.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">Save match</button></div>
+</form>
+{% endif %}
+{% endblock %}

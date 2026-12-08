@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Game insights · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Game insights</h1>
+  <p class="muted">Both tables query the <code>PlayerMatchStats</code> view (players joined with their team, match, game and tournament).</p></header>
+
+<section class="card">
+  <h2>Averages per game</h2>
+  <table>
+    <thead><tr><th>Game</th><th class="num">Stat lines</th><th class="num">Avg kills</th><th class="num">Avg deaths</th><th class="num">Avg KDA</th></tr></thead>
+    <tbody>
+    {% for r in per_game %}
+      <tr><td>{{ r.game_name }}</td><td class="num">{{ r.stat_lines }}</td><td class="num">{{ r.avg_kills }}</td>
+          <td class="num">{{ r.avg_deaths }}</td><td class="num">{{ r.avg_kda }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Best single-match performances per game</h2>
+    <form method="get" class="inline">
+      <label>Top <input type="number" name="top_n" min="1" max="10" value="{{ top_n }}" class="narrow"></label>
+      <button class="btn small" type="submit">Show</button>
+    </form>
+  </div>
+  <table>
+    <thead><tr><th>Game</th><th>#</th><th>Player</th><th>Team</th><th>Tournament</th><th class="num">Kills</th><th class="num">KDA</th></tr></thead>
+    <tbody>
+    {% for r in best %}
+      <tr class="{{ 'group-start' if r.rn == 1 }}"><td>{{ r.game_name if r.rn == 1 }}</td><td>{{ r.rn }}</td><td>{{ r.gamertag }}</td>
+          <td>{{ r.team_name }}</td><td>{{ r.tournament_name }}</td><td class="num">{{ r.kills }}</td><td class="num"><b>{{ r.kda }}</b></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

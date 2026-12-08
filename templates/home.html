@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Esports Data Hub</h1>
+  <p class="muted">Tournaments, teams, players, matches and stats for Valorant, League of Legends and Fortnite.</p>
+</header>
+
+<section class="stat-row">
+  <a class="stat" href="{{ url_for('tournaments') }}"><b>{{ counts.tournaments }}</b><span>tournaments</span></a>
+  <a class="stat" href="{{ url_for('teams') }}"><b>{{ counts.teams }}</b><span>teams</span></a>
+  <a class="stat" href="{{ url_for('players') }}"><b>{{ counts.players }}</b><span>players</span></a>
+  <a class="stat" href="{{ url_for('matches') }}"><b>{{ counts.matches }}</b><span>matches</span></a>
+  <a class="stat" href="{{ url_for('sponsors') }}"><b>{{ counts.sponsors }}</b><span>sponsors</span></a>
+</section>
+
+<section class="menu-grid">
+  <a class="card link" href="{{ url_for('standings') }}"><h3>Tournament standings</h3><p>Pick a tournament and see wins, losses and win % for every team.</p></a>
+  <a class="card link" href="{{ url_for('leaderboard') }}"><h3>Player leaderboard</h3><p>Rank players by KDA, kills or assists, filtered by game and minimum matches.</p></a>
+  <a class="card link" href="{{ url_for('players') }}"><h3>Find a player</h3><p>Search by name or gamertag, filter by country, role or team, and open a career profile.</p></a>
+  <a class="card link" href="{{ url_for('teams') }}"><h3>Teams</h3><p>Records, rosters, sponsors and full match history for each team.</p></a>
+  <a class="card link" href="{{ url_for('games') }}"><h3>Game insights</h3><p>Averages per game and the top performances, from the PlayerMatchStats view.</p></a>
+  <a class="card link accent" href="{{ url_for('match_new') }}"><h3>Record a match</h3><p>Enter a result and each player's stats. KDA is filled in by a trigger.</p></a>
+</section>
+
+<section class="card">
+  <h2>Latest matches</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Game</th><th>Tournament</th><th>Result</th><th></th></tr></thead>
+    <tbody>
+    {% for m in recent %}
+      <tr><td>{{ m.match_date }}</td><td>{{ m.game_name }}</td><td>{{ m.tournament_name }}</td><td>{{ m.result }}</td>
+          <td><a href="{{ url_for('match_detail', match_id=m.match_id) }}">Box score →</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

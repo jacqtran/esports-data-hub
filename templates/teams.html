@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Teams · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Teams</h1></header>
+
+<div class="split">
+  <form class="filters card" method="get">
+    <label>Region
+      <select name="region" onchange="this.form.submit()"><option value="">All regions</option>
+        {% for r in regions %}<option {{ 'selected' if r.region == region }}>{{ r.region }}</option>{% endfor %}</select>
+    </label>
+  </form>
+  <form class="filters card" method="post" action="{{ url_for('team_new') }}">
+    <label>New team <input name="team_name" required maxlength="100" placeholder="Team name"></label>
+    <label>Region <input name="region" maxlength="50" placeholder="e.g. EMEA"></label>
+    <button class="btn" type="submit">+ Add team</button>
+  </form>
+</div>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Team</th><th>Region</th><th class="num">Roster</th><th class="num">Sponsors</th><th class="num">Played</th><th class="num">Wins</th><th></th></tr></thead>
+    <tbody>
+    {% for t in rows %}
+      <tr><td><a href="{{ url_for('team_detail', team_id=t.team_id) }}">{{ t.team_name }}</a></td>
+          <td>{{ t.region or '' }}</td><td class="num">{{ t.roster_size }}</td><td class="num">{{ t.sponsors }}</td>
+          <td class="num">{{ t.played }}</td><td class="num">{{ t.wins }}</td>
+          <td>{% if t.played == 0 %}<span class="pill">No matches yet</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
