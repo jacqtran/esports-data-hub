@@ -22,14 +22,15 @@ python app.py                    # open http://127.0.0.1:5000
 
 | File | What it is |
 | --- | --- |
-| `Checkpoint2-script.sql`, `Checkpoint2-dbase.sqlite3` | Checkpoint 2 submission (left unchanged) |
-| `reset-database.sql` | Schema + original sample data |
-| `sql/demo-data.sql` | Extra teams, players, tournaments, matches and stats for the demo |
-| `sql/app-objects.sql` | `PlayerMatchStats` and `TeamMatchResults` views, `calc_kda_after_insert` trigger |
-| `init_db.py` | Builds `esports-app.sqlite3` from the three SQL files above |
+| `Checkpoint3-script.sql` | Schema, sample data, and Statements 1–33 (including the `PlayerMatchStats` and `TeamMatchResults` views and the `calc_kda_after_insert` trigger). The app builds its database from this file. |
+| `Checkpoint2-script.sql`, `Checkpoint2-dbase.sqlite3` | Checkpoint 2 submission (not used by the app) |
+| `init_db.py` | Builds `esports-app.sqlite3` by running `Checkpoint3-script.sql` |
 | `db.py` | Connection, parameterized query helpers, transactions |
 | `app.py` | Flask routes (one per menu operation) |
 | `templates/`, `static/` | HTML pages and CSS |
+
+To build the same database with the sqlite3 shell instead:
+`sqlite3 Checkpoint3-dbase.sqlite3 < Checkpoint3-script.sql`
 
 ## Menu operations
 

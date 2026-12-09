@@ -1,11 +1,10 @@
-"""Build (or rebuild) the web app's database from the SQL files.
+"""Build (or rebuild) the web app's database from Checkpoint3-script.sql.
 
     python init_db.py
 
-Creates esports-app.sqlite3 by running, in order:
-  1. reset-database.sql   - schema + original Checkpoint 2 sample data
-  2. sql/demo-data.sql    - extra teams, players, tournaments, matches, stats
-  3. sql/app-objects.sql  - PlayerMatchStats + TeamMatchResults views, KDA trigger
+Creates esports-app.sqlite3 by running Checkpoint3-script.sql: the schema,
+the sample data, and Statements 1-33 (which also create the PlayerMatchStats
+and TeamMatchResults views and the calc_kda_after_insert trigger).
 
 Checkpoint2-dbase.sqlite3 is never touched.
 """
@@ -14,22 +13,21 @@ import sqlite3
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "esports-app.sqlite3")
-SQL_FILES = [
-    os.path.join(BASE_DIR, "reset-database.sql"),
-    os.path.join(BASE_DIR, "sql", "demo-data.sql"),
-    os.path.join(BASE_DIR, "sql", "app-objects.sql"),
-]
+SCRIPT_PATH = os.path.join(BASE_DIR, "Checkpoint3-script.sql")
 
 
 def build_database(db_path=DB_PATH):
     if os.path.exists(db_path):
         os.remove(db_path)
+    with open(SCRIPT_PATH, encoding="utf-8") as f:
+        # Lines like ".headers on" / ".mode column" are sqlite3 shell commands,
+        # not SQL, so skip them when running the script from Python.
+        script = "\n".join(line for line in f.read().splitlines()
+                           if not line.lstrip().startswith("."))
     conn = sqlite3.connect(db_path)
     try:
         conn.execute("PRAGMA foreign_keys = ON;")
-        for path in SQL_FILES:
-            with open(path, encoding="utf-8") as f:
-                conn.executescript(f.read())
+        conn.executescript(script)
         conn.commit()
     finally:
         conn.close()
