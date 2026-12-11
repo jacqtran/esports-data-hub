@@ -2,7 +2,7 @@
 
     python init_db.py
 
-Creates esports-app.sqlite3 by running Checkpoint3-script.sql: the schema,
+Creates Checkpoint3-dbase.sqlite3 by running Checkpoint3-script.sql: the schema,
 the sample data, and Statements 1-33 (which also create the PlayerMatchStats
 and TeamMatchResults views and the calc_kda_after_insert trigger).
 
@@ -12,7 +12,7 @@ import os
 import sqlite3
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "esports-app.sqlite3")
+DB_PATH = os.path.join(BASE_DIR, "Checkpoint3-dbase.sqlite3")
 SCRIPT_PATH = os.path.join(BASE_DIR, "Checkpoint3-script.sql")
 
 

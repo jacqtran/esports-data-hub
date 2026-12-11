@@ -11,7 +11,7 @@ with an interactive Flask web app on top of SQLite.
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python init_db.py                # builds esports-app.sqlite3
+python init_db.py                # builds Checkpoint3-dbase.sqlite3
 python app.py                    # open http://127.0.0.1:5000
 ```
 
@@ -24,13 +24,15 @@ python app.py                    # open http://127.0.0.1:5000
 | --- | --- |
 | `Checkpoint3-script.sql` | Schema, sample data, and Statements 1–33 (including the `PlayerMatchStats` and `TeamMatchResults` views and the `calc_kda_after_insert` trigger). The app builds its database from this file. |
 | `Checkpoint2-script.sql`, `Checkpoint2-dbase.sqlite3` | Checkpoint 2 submission (not used by the app) |
-| `init_db.py` | Builds `esports-app.sqlite3` by running `Checkpoint3-script.sql` |
+| `init_db.py` | Builds `Checkpoint3-dbase.sqlite3` by running `Checkpoint3-script.sql` |
 | `db.py` | Connection, parameterized query helpers, transactions |
 | `app.py` | Flask routes (one per menu operation) |
 | `templates/`, `static/` | HTML pages and CSS |
 
 To build the same database with the sqlite3 shell instead:
 `sqlite3 Checkpoint3-dbase.sqlite3 < Checkpoint3-script.sql`
+
+The app saves its changes into `Checkpoint3-dbase.sqlite3`, so click **Reset demo data** (or run `python init_db.py`) before committing it.
 
 ## Menu operations
 

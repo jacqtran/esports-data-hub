@@ -1,5 +1,3 @@
-# web app database (rebuilt by init_db.py / the "Reset demo data" button)
-esports-app.sqlite3
 __pycache__/
 .venv/
 venv/
