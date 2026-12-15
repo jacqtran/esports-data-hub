@@ -23,7 +23,6 @@ python app.py                    # open http://127.0.0.1:5000
 | File | What it is |
 | --- | --- |
 | `Checkpoint3-script.sql` | Schema, sample data, and Statements 1–33 (including the `PlayerMatchStats` and `TeamMatchResults` views and the `calc_kda_after_insert` trigger). The app builds its database from this file. |
-| `Checkpoint2-script.sql`, `Checkpoint2-dbase.sqlite3` | Checkpoint 2 submission (not used by the app) |
 | `init_db.py` | Builds `Checkpoint3-dbase.sqlite3` by running `Checkpoint3-script.sql` |
 | `db.py` | Connection, parameterized query helpers, transactions |
 | `app.py` | Flask routes (one per menu operation) |

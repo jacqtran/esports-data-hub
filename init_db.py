@@ -6,7 +6,6 @@ Creates Checkpoint3-dbase.sqlite3 by running Checkpoint3-script.sql: the schema,
 the sample data, and Statements 1-33 (which also create the PlayerMatchStats
 and TeamMatchResults views and the calc_kda_after_insert trigger).
 
-Checkpoint2-dbase.sqlite3 is never touched.
 """
 import os
 import sqlite3
