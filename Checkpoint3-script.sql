@@ -1,19 +1,17 @@
 -- ============================================================================
--- CSE 111 Fall 2026: Project Checkpoint 2 Script
+-- CSE 111 Fall 2026: Project Checkpoint 3 Script
 -- Project Title: Esports Data Hub
 -- Team Members: Jacqueline Tran, Jared Gonzales
--- File: Checkpoint2-script.sql
+-- File: Checkpoint3-script.sql
 -- ============================================================================
 --
 -- ============================================================================
--- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
+-- SCHEMA MODIFICATIONS SINCE CHECKPOINT 2
 -- ============================================================================
--- 1. Foreign Key Adjustment: Added ON DELETE CASCADE to both foreign keys in
---    Played_by (match_id and player_id), so deleting a match or player also
---    deletes their stat rows instead of causing a foreign key error.
--- 2. New View: Added the PlayerMatchStats view (Statement 27).
--- 3. New Trigger: Added the calc_kda_after_insert trigger (Statement 30). It
---    fills in a missing KDA and gives a small win rate bonus for 10+ kills.
+-- 1. Tables: No changes. All 10 tables are the same as Checkpoint 2.
+-- 2. New View: Added the TeamMatchResults view (Statement 33). It gives one
+--    row per team per match with the opponent and whether the team won. The
+--    application uses it for tournament standings and team match history.
 -- ============================================================================
 --
 -- ============================================================================
@@ -56,12 +54,14 @@
 -- Statement 30: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 31: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- Statement 32: Jacqueline Tran: 100%, Jared Gonzales: 0%
+-- Statement 33: Jacqueline Tran: 0%, Jared Gonzales: 100%
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
 .headers on
 .mode column
 
+DROP VIEW IF EXISTS TeamMatchResults;
 DROP VIEW IF EXISTS PlayerMatchStats;
 DROP TRIGGER IF EXISTS calc_kda_after_insert;
 
@@ -179,77 +179,172 @@ INSERT INTO Game VALUES (2, 'League of Legends', 'Multiplayer Online Battle Aren
 INSERT INTO Game VALUES (3, 'Fortnite', 'Battle Royale', 'Epic Games');
 
 --Tournaments
-INSERT INTO Tournament VALUES (1, 'VCT Masters Tokyo', 1, '06-6-2026', '06-21-2026', 'Tokyo, Japan', 1000000.00);
-INSERT INTO Tournament VALUES (2, 'Worlds 2026', 2, '10-15-2026', '11-14-2026', 'Los Angeles, USA', 5000000.00);
-INSERT INTO Tournament VALUES (3, 'FNCS Global Championship', 3, '09-26-2026', '09-27-2026', 'Antwerp, Belgium', 2000000.00);
+INSERT INTO Tournament VALUES (1, 'VCT Masters Tokyo', 1, '2026-06-06', '2026-06-21', 'Tokyo, Japan', 1000000.00);
+INSERT INTO Tournament VALUES (2, 'Worlds 2026', 2, '2026-10-15', '2026-11-14', 'Los Angeles, USA', 5000000.00);
+INSERT INTO Tournament VALUES (3, 'FNCS Global Championship', 3, '2026-09-26', '2026-09-27', 'Antwerp, Belgium', 2000000.00);
 
 --Sponsors
 INSERT INTO Sponsor VALUES (1, 'Logitech G', 'Hardware');
 INSERT INTO Sponsor VALUES (2, 'Red Bull', 'Beverage');
 INSERT INTO Sponsor VALUES (3, 'Secretlab', 'Furniture');
 INSERT INTO Sponsor VALUES (4, 'HyperX', 'Peripherals');
+INSERT INTO Sponsor VALUES (6, 'Intel', 'Hardware');
+INSERT INTO Sponsor VALUES (8, 'Mastercard', 'Financial Services');
 
 --Matches
-INSERT INTO Match VALUES (1, 1, 1, '06-12-2026', 'Sentinels Won');
-INSERT INTO Match VALUES (2, 2, 2, '10-22-2026', 'T1 Won');
-INSERT INTO Match VALUES (3, 3, 3, '09-26-2026', 'Team Falcons Won');
+--Valorant
+INSERT INTO Match VALUES (1, 1, 1, '2026-06-12', 'Sentinels Won');
+INSERT INTO Match VALUES (4, 1, 1, '2026-06-13', 'Paper Rex Won');
+INSERT INTO Match VALUES (5, 1, 1, '2026-06-14', 'Paper Rex Won');
+--League of Legends
+INSERT INTO Match VALUES (2, 2, 2, '2026-10-22', 'T1 Won');
+INSERT INTO Match VALUES (6, 2, 2, '2026-10-23', 'T1 Won');
+INSERT INTO Match VALUES (7, 2, 2, '2026-10-24', 'Gen.G Won');
+--Fortnite
+INSERT INTO Match VALUES (3, 3, 3, '2026-09-26', 'Team Falcons Won');
+INSERT INTO Match VALUES (8, 3, 3, '2026-09-26', 'Team Falcons Won');
+INSERT INTO Match VALUES (9, 3, 3, '2026-09-27', 'Dignitas Won');
 
 --List of Teams
 --Valorant
 INSERT INTO Team VALUES (1, 'Sentinels', 'North America');
 INSERT INTO Team VALUES (2, 'Fnatic', 'EMEA');
+INSERT INTO Team VALUES (8, 'Paper Rex', 'Pacific');
 --League of Legends
 INSERT INTO Team VALUES (3, 'T1', 'Pacific');
 INSERT INTO Team VALUES (4, 'G2 Esports', 'EMEA');
+INSERT INTO Team VALUES (9, 'Gen.G', 'Pacific');
 --Fortnite
 INSERT INTO Team VALUES (5, 'Team Falcons', 'Middle East');
 INSERT INTO Team VALUES (6, 'Dignitas', 'North America');
+INSERT INTO Team VALUES (10, 'XSET', 'North America');
 
 --List of Players
 --Valorant
 INSERT INTO Player VALUES (1, 1, 'Tyson Ngo', 'TenZ', 'Duelist', 'Canada', 68.50);
+INSERT INTO Player VALUES (7, 1, 'Zachary Patrone', 'zekken', 'Duelist', 'USA', 71.85);
+INSERT INTO Player VALUES (8, 1, 'Gustavo Rossi', 'Sacy', 'Initiator', 'Brazil', 57.11);
 INSERT INTO Player VALUES (2, 2, 'Jake Howlett', 'Boaster', 'Controller', 'UK', 59.10);
+INSERT INTO Player VALUES (9, 2, 'Nikita Sirmitev', 'Derke', 'Duelist', 'Finland', 74.62);
+INSERT INTO Player VALUES (10, 2, 'Emir Ali Beder', 'Alfajer', 'Sentinel', 'Turkey', 63.85);
+INSERT INTO Player VALUES (11, 8, 'Jason Susanto', 'f0rsakeN', 'Flex', 'Indonesia', 61.54);
+INSERT INTO Player VALUES (12, 8, 'Ilya Petrov', 'something', 'Duelist', 'Russia', 66.81);
+INSERT INTO Player VALUES (13, 8, 'Wang Jing Jie', 'Jinggg', 'Duelist', 'Singapore', 56.07);
 --League of Legends
 INSERT INTO Player VALUES (3, 3, 'Lee Sang-hyeok', 'Faker', 'Mid', 'South Korea', 75.40);
+INSERT INTO Player VALUES (14, 3, 'Choi Woo-je', 'Zeus', 'Top', 'South Korea', 56.65);
+INSERT INTO Player VALUES (15, 3, 'Ryu Min-seok', 'Keria', 'Support', 'South Korea', 62.12);
 INSERT INTO Player VALUES (4, 4, 'Rasmus Winther', 'Caps', 'Mid', 'Denmark', 67.80);
+INSERT INTO Player VALUES (16, 4, 'Sergen Celik', 'BrokenBlade', 'Top', 'Germany', 57.51);
+INSERT INTO Player VALUES (17, 4, 'Mihael Mehle', 'Mikyx', 'Support', 'Slovenia', 68.09);
+INSERT INTO Player VALUES (18, 9, 'Jeong Ji-hoon', 'Chovy', 'Mid', 'South Korea', 61.99);
+INSERT INTO Player VALUES (19, 9, 'Kim Geon-bu', 'Canyon', 'Jungle', 'South Korea', 61.20);
+INSERT INTO Player VALUES (20, 9, 'Park Jae-hyuk', 'Ruler', 'ADC', 'South Korea', 58.67);
 --Fortnite
 INSERT INTO Player VALUES (5, 5, 'Kyle Giersdorf', 'Bugha', 'IGL', 'USA', 72.00);
+INSERT INTO Player VALUES (21, 5, 'Kyle Jackson', 'Mongraal', 'Fragger', 'UK', 57.30);
 INSERT INTO Player VALUES (6, 6, 'Peter Kata', 'Peterbot', 'Fragger', 'USA', 78.20);
+INSERT INTO Player VALUES (22, 6, 'Miguel Moreno', 'Pollo', 'IGL', 'USA', 69.19);
+INSERT INTO Player VALUES (23, 10, 'Cody Conrod', 'Clix', 'Fragger', 'USA', 73.66);
+INSERT INTO Player VALUES (24, 10, 'Ryan Lammers', 'Ritual', 'IGL', 'USA', 60.41);
+--Free Agents
+INSERT INTO Player VALUES (25, NULL, 'Free Agent One', 'shroudling', 'Duelist', 'Canada', 55.00);
 
 --Played_by Values
 --Valorant
 INSERT INTO Played_by VALUES (1, 1, 24, 14, 5, 2.07);
 INSERT INTO Played_by VALUES (1, 2, 16, 18, 9, 1.39);
+INSERT INTO Played_by VALUES (1, 7, 11, 13, 12, 1.77);
+INSERT INTO Played_by VALUES (1, 8, 18, 16, 9, 1.69);
+INSERT INTO Played_by VALUES (1, 9, 19, 12, 8, 2.25);
+INSERT INTO Played_by VALUES (1, 10, 22, 12, 6, 2.33);
+INSERT INTO Played_by VALUES (4, 1, 23, 12, 12, 2.92);
+INSERT INTO Played_by VALUES (4, 7, 11, 11, 4, 1.36);
+INSERT INTO Played_by VALUES (4, 8, 21, 22, 9, 1.36);
+INSERT INTO Played_by VALUES (4, 11, 29, 16, 2, 1.94);
+INSERT INTO Played_by VALUES (4, 12, 23, 11, 9, 2.91);
+INSERT INTO Played_by VALUES (4, 13, 14, 10, 11, 2.50);
+INSERT INTO Played_by VALUES (5, 2, 18, 21, 12, 1.43);
+INSERT INTO Played_by VALUES (5, 9, 21, 11, 11, 2.91);
+INSERT INTO Played_by VALUES (5, 10, 13, 13, 4, 1.31);
+INSERT INTO Played_by VALUES (5, 11, 29, 16, 6, 2.19);
+INSERT INTO Played_by VALUES (5, 12, 23, 8, 9, 4.00);
+INSERT INTO Played_by VALUES (5, 13, 11, 13, 12, 1.77);
 --League of Legends
 INSERT INTO Played_by VALUES (2, 3, 12, 3, 11, 7.67);
 INSERT INTO Played_by VALUES (2, 4, 7, 6, 8, 2.50);
+INSERT INTO Played_by VALUES (2, 14, 1, 2, 11, 6.00);
+INSERT INTO Played_by VALUES (2, 15, 3, 2, 6, 4.50);
+INSERT INTO Played_by VALUES (2, 16, 7, 7, 2, 1.29);
+INSERT INTO Played_by VALUES (2, 17, 0, 4, 11, 2.75);
+INSERT INTO Played_by VALUES (6, 3, 10, 0, 10, 20.00);
+INSERT INTO Played_by VALUES (6, 14, 5, 1, 16, 21.00);
+INSERT INTO Played_by VALUES (6, 15, 3, 4, 13, 4.00);
+INSERT INTO Played_by VALUES (6, 18, 6, 1, 9, 15.00);
+INSERT INTO Played_by VALUES (6, 19, 5, 4, 5, 2.50);
+INSERT INTO Played_by VALUES (6, 20, 0, 3, 6, 2.00);
+INSERT INTO Played_by VALUES (7, 4, 5, 2, 5, 5.00);
+INSERT INTO Played_by VALUES (7, 16, 0, 7, 9, 1.29);
+INSERT INTO Played_by VALUES (7, 17, 6, 3, 2, 2.67);
+INSERT INTO Played_by VALUES (7, 18, 0, 1, 6, 6.00);
+INSERT INTO Played_by VALUES (7, 19, 6, 5, 17, 4.60);
+INSERT INTO Played_by VALUES (7, 20, 10, 0, 3, 13.00);
 --Fortnite
 INSERT INTO Played_by VALUES (3, 5, 18, 4, 6, 6.00);
 INSERT INTO Played_by VALUES (3, 6, 14, 5, 4, 3.60);
+INSERT INTO Played_by VALUES (3, 21, 12, 2, 5, 8.50);
+INSERT INTO Played_by VALUES (3, 22, 9, 3, 6, 5.00);
+INSERT INTO Played_by VALUES (8, 5, 9, 2, 2, 5.50);
+INSERT INTO Played_by VALUES (8, 21, 6, 2, 2, 4.00);
+INSERT INTO Played_by VALUES (8, 23, 4, 3, 2, 2.00);
+INSERT INTO Played_by VALUES (8, 24, 6, 1, 3, 9.00);
+INSERT INTO Played_by VALUES (9, 6, 13, 2, 6, 9.50);
+INSERT INTO Played_by VALUES (9, 22, 13, 3, 0, 4.33);
+INSERT INTO Played_by VALUES (9, 23, 8, 1, 4, 12.00);
+INSERT INTO Played_by VALUES (9, 24, 9, 2, 0, 4.50);
 
-
+--Participated_in
 INSERT INTO participated_in VALUES (1, 1);
 INSERT INTO participated_in VALUES (2, 1);
+INSERT INTO participated_in VALUES (8, 1);
 INSERT INTO participated_in VALUES (3, 2);
 INSERT INTO participated_in VALUES (4, 2);
+INSERT INTO participated_in VALUES (9, 2);
 INSERT INTO participated_in VALUES (5, 3);
 INSERT INTO participated_in VALUES (6, 3);
+INSERT INTO participated_in VALUES (10, 3);
 
-
+--Sponsored_by
 INSERT INTO sponsored_by VALUES (1, 1);
+INSERT INTO sponsored_by VALUES (1, 6);
 INSERT INTO sponsored_by VALUES (2, 3);
 INSERT INTO sponsored_by VALUES (3, 2);
 INSERT INTO sponsored_by VALUES (4, 1);
 INSERT INTO sponsored_by VALUES (5, 2);
 INSERT INTO sponsored_by VALUES (6, 4);
+INSERT INTO sponsored_by VALUES (8, 4);
+INSERT INTO sponsored_by VALUES (9, 6);
+INSERT INTO sponsored_by VALUES (10, 8);
 
-
+--Competes_in
 INSERT INTO competes_in VALUES (1, 1);
 INSERT INTO competes_in VALUES (2, 1);
 INSERT INTO competes_in VALUES (3, 2);
 INSERT INTO competes_in VALUES (4, 2);
 INSERT INTO competes_in VALUES (5, 3);
 INSERT INTO competes_in VALUES (6, 3);
+INSERT INTO competes_in VALUES (1, 4);
+INSERT INTO competes_in VALUES (8, 4);
+INSERT INTO competes_in VALUES (2, 5);
+INSERT INTO competes_in VALUES (8, 5);
+INSERT INTO competes_in VALUES (3, 6);
+INSERT INTO competes_in VALUES (9, 6);
+INSERT INTO competes_in VALUES (4, 7);
+INSERT INTO competes_in VALUES (9, 7);
+INSERT INTO competes_in VALUES (5, 8);
+INSERT INTO competes_in VALUES (10, 8);
+INSERT INTO competes_in VALUES (6, 9);
+INSERT INTO competes_in VALUES (10, 9);
 
 
 -- ============================================================================
@@ -473,7 +568,7 @@ SELECT tournament_name, prize_pool FROM Tournament;
 
 
 -- ============================================================================
--- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 32)
+-- SECTION 3: COMPLEX STATEMENTS (Statements 22 to 33)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -648,3 +743,40 @@ WHERE NOT EXISTS (
     FROM competes_in ci
     WHERE ci.team_id = t.team_id
 );
+
+-- ----------------------------------------------------------------------------
+-- Statement 33: Team Match Results View and Tournament Standings (CREATE VIEW)
+-- Explanation: Create a view with one row per team per match, showing the
+-- opponent and whether the team won (the result is stored as
+-- '<team name> Won'). Then, query it to build the standings for a tournament:
+-- matches played, wins, losses, and win percentage for each registered team.
+-- ----------------------------------------------------------------------------
+CREATE VIEW TeamMatchResults AS
+SELECT ci.team_id,
+       t.team_name,
+       m.match_id,
+       m.tournament_id,
+       m.game_id,
+       m.match_date,
+       m.result,
+       opp.team_id   AS opponent_id,
+       opp.team_name AS opponent_name,
+       CASE WHEN m.result = t.team_name || ' Won' THEN 1 ELSE 0 END AS won
+FROM competes_in ci
+JOIN Team t   ON ci.team_id = t.team_id
+JOIN Match m  ON ci.match_id = m.match_id
+LEFT JOIN competes_in ci2 ON ci2.match_id = ci.match_id AND ci2.team_id <> ci.team_id
+LEFT JOIN Team opp ON ci2.team_id = opp.team_id;
+
+SELECT tm.team_name, tm.region,
+       COUNT(r.match_id)       AS played,
+       COALESCE(SUM(r.won), 0) AS wins,
+       COUNT(r.match_id) - COALESCE(SUM(r.won), 0) AS losses,
+       ROUND(100.0 * COALESCE(SUM(r.won), 0) / MAX(COUNT(r.match_id), 1), 1) AS win_pct
+FROM participated_in pi
+JOIN Team tm ON pi.team_id = tm.team_id
+LEFT JOIN TeamMatchResults r
+       ON r.team_id = pi.team_id AND r.tournament_id = pi.tournament_id
+WHERE pi.tournament_id = 1
+GROUP BY tm.team_id, tm.team_name, tm.region
+ORDER BY wins DESC, win_pct DESC, tm.team_name;

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ player.gamertag }} · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head row">
+  <div>
+    <h1>{{ player.gamertag }}</h1>
+    <p class="muted">{{ player.player_name or '' }} · {{ player.role or 'No role' }} · {{ player.country or '' }} ·
+      {% if player.team_id %}<a href="{{ url_for('team_detail', team_id=player.team_id) }}">{{ player.team_name }}</a> ({{ player.region }}){% else %}Free agent{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('player_edit', player_id=player.player_id) }}">Edit / transfer</a>
+    <form method="post" action="{{ url_for('player_delete', player_id=player.player_id) }}"
+          onsubmit="return confirm('Delete {{ player.gamertag }}? Their {{ totals.matches }} match stat rows will be deleted too.');">
+      <button class="btn danger" type="submit">Delete</button>
+    </form>
+  </div>
+</header>
+
+<section class="stat-row">
+  <div class="stat"><b>{{ '%.2f' % player.win_rate if player.win_rate is not none else '—' }}%</b><span>win rate</span></div>
+  <div class="stat"><b>{{ totals.matches }}</b><span>matches</span></div>
+  <div class="stat"><b>{{ totals.kills }}/{{ totals.deaths }}/{{ totals.assists }}</b><span>K / D / A</span></div>
+  <div class="stat"><b>{{ totals.avg_kda or '—' }}</b><span>avg KDA</span></div>
+  <div class="stat"><b>{{ totals.best_kills or '—' }}</b><span>best kills</span></div>
+</section>
+
+<section class="card">
+  <h2>Match log</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Game</th><th>Tournament</th><th>Result</th><th class="num">K</th><th class="num">D</th><th class="num">A</th><th class="num">KDA</th><th>Rating</th></tr></thead>
+    <tbody>
+    {% for m in log %}
+      <tr><td><a href="{{ url_for('match_detail', match_id=m.match_id) }}">{{ m.match_date }}</a></td>
+          <td>{{ m.game_name }}</td><td>{{ m.tournament_name }}</td><td>{{ m.result }}</td>
+          <td class="num">{{ m.kills }}</td><td class="num">{{ m.deaths }}</td><td class="num">{{ m.assists }}</td><td class="num">{{ m.kda }}</td>
+          <td><span class="pill {{ 'gold' if m.performance_rating.startswith('MVP') else ('green' if m.performance_rating.startswith('Strong') else '') }}">{{ m.performance_rating }}</span></td></tr>
+    {% else %}
+      <tr><td colspan="9" class="muted">No matches played yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

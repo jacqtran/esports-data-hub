@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ team.team_name }} · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head row">
+  <div>
+    <h1>{{ team.team_name }}</h1>
+    <p class="muted">{{ team.region or 'No region' }} · {{ wins }}W – {{ losses }}L</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('player_new', team_id=team.team_id) }}">+ Sign a player</a>
+    <form method="post" action="{{ url_for('team_delete', team_id=team.team_id) }}"
+          onsubmit="return confirm('Delete {{ team.team_name }}? Its players become free agents.');">
+      <button class="btn danger" type="submit">Delete team</button>
+    </form>
+  </div>
+</header>
+
+<div class="split">
+<section class="card">
+  <h2>Roster</h2>
+  <table>
+    <thead><tr><th>Gamertag</th><th>Role</th><th>Country</th><th class="num">Matches</th><th class="num">Avg KDA</th></tr></thead>
+    <tbody>
+    {% for p in roster %}
+      <tr><td><a href="{{ url_for('player_detail', player_id=p.player_id) }}">{{ p.gamertag }}</a></td>
+          <td>{{ p.role or '' }}</td><td>{{ p.country or '' }}</td><td class="num">{{ p.matches }}</td><td class="num">{{ p.avg_kda or '—' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No players signed.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Sponsors</h2>
+  <ul class="plain">
+  {% for s in sponsors %}
+    <li><span>{{ s.name }} <span class="muted">· {{ s.type or '' }}</span></span>
+      <form method="post" action="{{ url_for('sponsor_unlink') }}" class="inline">
+        <input type="hidden" name="team_id" value="{{ team.team_id }}">
+        <input type="hidden" name="sponsor_id" value="{{ s.sponsor_id }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn ghost small" type="submit">Remove</button>
+      </form></li>
+  {% else %}
+    <li class="muted">No sponsors.</li>
+  {% endfor %}
+  </ul>
+  <form method="post" action="{{ url_for('sponsor_link') }}" class="inline">
+    <input type="hidden" name="team_id" value="{{ team.team_id }}">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <select name="sponsor_id">{% for s in lists().sponsors %}<option value="{{ s.sponsor_id }}">{{ s.name }}</option>{% endfor %}</select>
+    <button class="btn small" type="submit">Add sponsor</button>
+  </form>
+</section>
+</div>
+
+<section class="card">
+  <h2>Match history</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Game</th><th>Tournament</th><th>Opponent</th><th>Result</th><th></th></tr></thead>
+    <tbody>
+    {% for h in history %}
+      <tr><td>{{ h.match_date }}</td><td>{{ h.game_name }}</td><td>{{ h.tournament_name }}</td>
+          <td>{% if h.opponent_id %}<a href="{{ url_for('team_detail', team_id=h.opponent_id) }}">{{ h.opponent_name }}</a>{% else %}—{% endif %}</td>
+          <td><span class="pill {{ 'green' if h.won else 'red' }}">{{ 'Win' if h.won else 'Loss' }}</span></td>
+          <td><a href="{{ url_for('match_detail', match_id=h.match_id) }}">Box score →</a></td></tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No matches played.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

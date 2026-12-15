@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Tournaments · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Tournaments</h1></header>
+
+<section class="card">
+  <h2>Prize money by game</h2>
+  <table>
+    <thead><tr><th>Game</th><th class="num">Tournaments</th><th class="num">Total prize money</th><th class="num">Largest</th></tr></thead>
+    <tbody>
+    {% for s in summary %}
+      <tr><td>{{ s.game_name }}</td><td class="num">{{ s.tournaments }}</td>
+          <td class="num">${{ '{:,.0f}'.format(s.total_prize or 0) }}</td><td class="num">${{ '{:,.0f}'.format(s.largest or 0) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<form class="filters card" method="get">
+  <label>Game
+    <select name="game_id" onchange="this.form.submit()"><option value="">All games</option>
+      {% for gm in lists().games %}<option value="{{ gm.game_id }}" {{ 'selected' if gm.game_id == game_id }}>{{ gm.game_name }}</option>{% endfor %}</select>
+  </label>
+</form>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Tournament</th><th>Game</th><th>Dates</th><th>Location</th><th class="num">Teams</th><th class="num">Matches</th><th class="num">Prize pool</th><th>Update prize pool</th></tr></thead>
+    <tbody>
+    {% for t in rows %}
+      <tr><td><a href="{{ url_for('standings', tournament_id=t.tournament_id) }}">{{ t.tournament_name }}</a></td>
+          <td>{{ t.game_name }}</td><td>{{ t.start_date or '' }} → {{ t.end_date or '' }}</td><td>{{ t.location or '' }}</td>
+          <td class="num">{{ t.teams }}</td><td class="num">{{ t.matches }}</td>
+          <td class="num">${{ '{:,.0f}'.format(t.prize_pool or 0) }}{% if t.above_avg %} <span class="pill green" title="Above the average prize pool">▲ avg</span>{% endif %}</td>
+          <td><form method="post" action="{{ url_for('tournament_prize', tournament_id=t.tournament_id) }}" class="inline">
+                <select name="mode"><option value="add">Add</option><option value="set">Set to</option></select>
+                <input type="number" name="amount" step="0.01" required placeholder="250000" class="narrow">
+                <button class="btn small" type="submit">Update</button>
+              </form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<form method="post" action="{{ url_for('tournament_new') }}" class="card form-grid">
+  <h2 class="full">Add a tournament</h2>
+  <label>Name * <input name="tournament_name" required maxlength="150"></label>
+  <label>Game *
+    <select name="game_id" required>{% for gm in lists().games %}<option value="{{ gm.game_id }}">{{ gm.game_name }}</option>{% endfor %}</select>
+  </label>
+  <label>Start date <input type="date" name="start_date"></label>
+  <label>End date <input type="date" name="end_date"></label>
+  <label>Location <input name="location" maxlength="100"></label>
+  <label>Prize pool ($) * <input type="number" name="prize_pool" min="0" step="0.01" required></label>
+  <div class="form-actions"><button class="btn" type="submit">Add tournament</button></div>
+</form>
+{% endblock %}

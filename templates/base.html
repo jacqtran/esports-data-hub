@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Esports Data Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('home') }}">Esports<span>Data Hub</span></a>
+
+  <nav>
+    <p class="nav-label">Explore</p>
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('home') }}" class="{{ 'active' if ep == 'home' }}">Home</a>
+    <a href="{{ url_for('standings') }}" class="{{ 'active' if ep == 'standings' }}">Tournament standings</a>
+    <a href="{{ url_for('leaderboard') }}" class="{{ 'active' if ep == 'leaderboard' }}">Player leaderboard</a>
+    <a href="{{ url_for('players') }}" class="{{ 'active' if ep in ('players', 'player_detail', 'player_edit') }}">Players</a>
+    <a href="{{ url_for('teams') }}" class="{{ 'active' if ep in ('teams', 'team_detail') }}">Teams</a>
+    <a href="{{ url_for('matches') }}" class="{{ 'active' if ep in ('matches', 'match_detail') }}">Matches</a>
+    <a href="{{ url_for('tournaments') }}" class="{{ 'active' if ep == 'tournaments' }}">Tournaments</a>
+    <a href="{{ url_for('games') }}" class="{{ 'active' if ep == 'games' }}">Game insights</a>
+    <a href="{{ url_for('sponsors') }}" class="{{ 'active' if ep == 'sponsors' }}">Sponsors</a>
+
+    <p class="nav-label">Manage</p>
+    <a href="{{ url_for('match_new') }}" class="{{ 'active' if ep == 'match_new' }}">Record a match</a>
+    <a href="{{ url_for('player_new') }}" class="{{ 'active' if ep == 'player_new' }}">Add a player</a>
+  </nav>
+
+  <form method="post" action="{{ url_for('reset') }}" class="reset"
+        onsubmit="return confirm('Rebuild the database from the demo data? All changes will be lost.');">
+    <button type="submit" class="btn ghost small">Reset demo data</button>
+  </form>
+</aside>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  {% set reads = g.get('queries', []) | rejectattr('write') | list %}
+  {% if last_writes or reads %}
+  <details class="sql-panel">
+    <summary>SQL run for this page
+      ({% if last_writes %}{{ last_writes | length }} write{{ 's' if last_writes | length != 1 }}, {% endif %}{{ reads | length }} read{{ 's' if reads | length != 1 }})</summary>
+    <p class="muted">Every value from the user is sent separately as a parameter (the <code>?</code> placeholders), never pasted into the SQL text.</p>
+    {% for q in last_writes %}
+      <div class="sql-block write">
+        <span class="tag">write</span>
+        <pre>{{ q.sql }}</pre>
+        {% for p in q.param_sets %}<code class="params">params: {{ p }}</code>{% endfor %}
+      </div>
+    {% endfor %}
+    {% for q in reads %}
+      <div class="sql-block">
+        <span class="tag">read</span>
+        <pre>{{ q.sql }}</pre>
+        {% if q.params %}<code class="params">params: {{ q.params }}</code>{% endif %}
+      </div>
+    {% endfor %}
+  </details>
+  {% endif %}
+</main>
+</body>
+</html>

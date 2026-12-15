@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sponsors · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Sponsors</h1></header>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Sponsor</th><th>Type</th><th class="num">Teams</th><th>Sponsored teams</th><th></th></tr></thead>
+    <tbody>
+    {% for s in rows %}
+      <tr><td>{{ s.name }}</td><td>{{ s.type or '' }}</td><td class="num">{{ s.team_count }}</td><td>{{ s.team_names or '—' }}</td>
+          <td><form method="post" action="{{ url_for('sponsor_delete', sponsor_id=s.sponsor_id) }}" class="inline"
+                    onsubmit="return confirm('Delete {{ s.name }}? It will be removed from {{ s.team_count }} team(s).');">
+                <button class="btn ghost small" type="submit">Delete</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="split">
+  <form method="post" action="{{ url_for('sponsor_link') }}" class="card form-grid">
+    <h2 class="full">Sign a sponsorship deal</h2>
+    <label>Team <select name="team_id">{% for t in lists().teams %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>{% endfor %}</select></label>
+    <label>Sponsor <select name="sponsor_id">{% for s in lists().sponsors %}<option value="{{ s.sponsor_id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <div class="form-actions"><button class="btn" type="submit">Link</button></div>
+  </form>
+  <form method="post" action="{{ url_for('sponsor_new') }}" class="card form-grid">
+    <h2 class="full">Add a sponsor</h2>
+    <label>Name * <input name="name" required maxlength="100"></label>
+    <label>Type <input name="type" maxlength="100" placeholder="Hardware, Beverage…"></label>
+    <div class="form-actions"><button class="btn" type="submit">Add sponsor</button></div>
+  </form>
+</div>
+
+<section class="card">
+  <h2>Teams without a sponsor</h2>
+  <p>{% for t in unsponsored %}<a class="pill" href="{{ url_for('team_detail', team_id=t.team_id) }}">{{ t.team_name }}</a> {% else %}<span class="muted">Every team has a sponsor.</span>{% endfor %}</p>
+</section>
+{% endblock %}

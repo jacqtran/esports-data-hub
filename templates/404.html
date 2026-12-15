@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head"><h1>Not found</h1><p class="muted">That record doesn't exist (it may have been deleted).</p></header>
+<a class="btn" href="{{ url_for('home') }}">Back home</a>
+{% endblock %}

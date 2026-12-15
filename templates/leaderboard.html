@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Player leaderboard</h1>
+  <p class="muted">Each row is one player's totals in one game. Ranked with <code>DENSE_RANK()</code>.</p></header>
+
+<form class="filters card" method="get">
+  <label>Game
+    <select name="game_id">
+      <option value="">All games</option>
+      {% for gm in lists().games %}<option value="{{ gm.game_id }}" {{ 'selected' if gm.game_id == game_id }}>{{ gm.game_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Rank by
+    <select name="sort">
+      {% for key, (col, label) in sorts.items() %}<option value="{{ key }}" {{ 'selected' if key == sort_key }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Min. matches
+    <input type="number" name="min_matches" min="0" value="{{ min_matches }}">
+  </label>
+  <button class="btn" type="submit">Apply</button>
+</form>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Rank</th><th>Player</th><th>Team</th><th>Game</th><th class="num">Matches</th><th class="num">K</th><th class="num">D</th><th class="num">A</th><th class="num">Kills/match</th><th class="num">Avg KDA</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td><span class="rank">{{ r.rank }}</span></td>
+          <td><a href="{{ url_for('player_detail', player_id=r.player_id) }}">{{ r.gamertag }}</a></td>
+          <td>{{ r.team_name or 'Free agent' }}</td><td>{{ r.game_name }}</td>
+          <td class="num">{{ r.matches }}</td><td class="num">{{ r.total_kills }}</td><td class="num">{{ r.total_deaths }}</td>
+          <td class="num">{{ r.total_assists }}</td><td class="num">{{ r.avg_kills }}</td><td class="num"><b>{{ r.avg_kda }}</b></td></tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">No players match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

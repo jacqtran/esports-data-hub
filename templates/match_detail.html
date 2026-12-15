@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Match #{{ match.match_id }} · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head row">
+  <div>
+    <h1>{{ match.result }}</h1>
+    <p class="muted">Match #{{ match.match_id }} · {{ match.game_name }} · <a href="{{ url_for('standings', tournament_id=match.tournament_id) }}">{{ match.tournament_name }}</a> · {{ match.match_date }}</p>
+  </div>
+  <form method="post" action="{{ url_for('match_delete', match_id=match.match_id) }}"
+        onsubmit="return confirm('Delete match #{{ match.match_id }} and all of its stats?');">
+    <button class="btn danger" type="submit">Delete match</button>
+  </form>
+</header>
+
+<section class="card">
+  <h2>Box score</h2>
+  <table>
+    <thead><tr><th>Team</th><th>Player</th><th class="num">K</th><th class="num">D</th><th class="num">A</th><th class="num">KDA</th><th class="num">KDA rank</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr class="{{ 'group-start' if loop.first or loop.previtem.team_name != l.team_name }}">
+          <td>{{ l.team_name }}</td>
+          <td><a href="{{ url_for('player_detail', player_id=l.player_id) }}">{{ l.gamertag }}</a></td>
+          <td class="num">{{ l.kills }}</td><td class="num">{{ l.deaths }}</td><td class="num">{{ l.assists }}</td>
+          <td class="num"><b>{{ l.kda }}</b></td><td class="num">{% if l.kda_rank == 1 %}<span class="pill gold">MVP</span>{% else %}{{ l.kda_rank }}{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No player stats for this match.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Log player match stats</h2>
+  {% if eligible %}
+  <form method="post" action="{{ url_for('stat_add', match_id=match.match_id) }}" class="filters">
+    <label>Player
+      <select name="player_id" required>
+        {% for p in eligible %}<option value="{{ p.player_id }}">{{ p.gamertag }} ({{ p.team_name }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Kills <input type="number" name="kills" min="0" required class="narrow"></label>
+    <label>Deaths <input type="number" name="deaths" min="0" required class="narrow"></label>
+    <label>Assists <input type="number" name="assists" min="0" required class="narrow"></label>
+    <button class="btn" type="submit">Log stats</button>
+  </form>
+  {% else %}
+  <p class="muted">Every player on these two teams already has stats for this match. Sign a new player to one of the teams to log more.</p>
+  {% endif %}
+</section>
+{% endblock %}

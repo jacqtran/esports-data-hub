@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Players · Esports Data Hub{% endblock %}
+{% block content %}
+<header class="page-head row">
+  <h1>Players</h1>
+  <a class="btn" href="{{ url_for('player_new') }}">+ Add player</a>
+</header>
+
+<form class="filters card" method="get">
+  <label>Search
+    <input type="search" name="q" value="{{ q }}" placeholder="Name or gamertag">
+  </label>
+  <label>Country
+    <select name="country"><option value="">Any</option>
+      {% for c in countries %}<option {{ 'selected' if c.country == country }}>{{ c.country }}</option>{% endfor %}</select>
+  </label>
+  <label>Role
+    <select name="role"><option value="">Any</option>
+      {% for r in roles %}<option {{ 'selected' if r.role == role }}>{{ r.role }}</option>{% endfor %}</select>
+  </label>
+  <label>Team
+    <select name="team_id"><option value="">Any</option>
+      {% for t in lists().teams %}<option value="{{ t.team_id }}" {{ 'selected' if t.team_id == team_id }}>{{ t.team_name }}</option>{% endfor %}</select>
+  </label>
+  <label class="check"><input type="checkbox" name="free_agents" value="1" {{ 'checked' if free_agents }}> Free agents only</label>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<section class="card">
+  <p class="muted">{{ rows | length }} player{{ 's' if rows | length != 1 }}</p>
+  <table>
+    <thead><tr><th>Gamertag</th><th>Name</th><th>Team</th><th>Role</th><th>Country</th><th class="num">Win rate</th><th class="num">Matches</th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+      <tr><td><a href="{{ url_for('player_detail', player_id=p.player_id) }}">{{ p.gamertag }}</a></td>
+          <td>{{ p.player_name or '' }}</td>
+          <td>{% if p.team_id %}<a href="{{ url_for('team_detail', team_id=p.team_id) }}">{{ p.team_name }}</a>{% else %}<span class="pill">Free agent</span>{% endif %}</td>
+          <td>{{ p.role or '' }}</td><td>{{ p.country or '' }}</td>
+          <td class="num">{{ '%.2f' % p.win_rate if p.win_rate is not none }}%</td><td class="num">{{ p.matches }}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No players found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
